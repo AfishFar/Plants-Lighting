@@ -1,0 +1,20 @@
+2026-12-25T20:25:04.211+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:25:34.706+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:26:05.195+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:26:35.675+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:27:06.205+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:27:36.691+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:28:06.723+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:28:37.195+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:29:07.669+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:29:37.888+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154396
+2026-12-25T20:30:00.158+01:00 DRY RUN plant=1 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=151876
+2026-12-25T20:30:00.158+01:00 Verified Apple Home step 1
+2026-12-25T20:30:06.387+01:00 DRY RUN plant=1 room=1 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=150248
+2026-12-25T20:30:06.387+01:00 Verified Apple Home step 2
+2026-12-25T20:30:09.998+01:00 DRY RUN plant=0 room=1 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=151888
+2026-12-25T20:30:09.998+01:00 Verified Apple Home step 3
+2026-12-25T20:30:14.661+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=151888
+2026-12-25T20:30:14.661+01:00 Verified Apple Home step 4
+2026-12-25T20:30:19.811+01:00 PASS all four independent control steps, schedule rev 4 and network retained
+2026-12-25T20:30:19.817+01:00 Serial port closed
