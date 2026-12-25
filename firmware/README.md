@@ -52,7 +52,7 @@ Restart after saving Wi-Fi and the code. The bridge checks for locally provision
 
 ### Physical ESP32 dry run · 25 December 2026
 
-The [physical test report](../docs/esp32-dry-run-2026-12-25.md) records USB installation, schedule persistence, Wi-Fi and time synchronization, Apple Home pairing recovery, independent commands and scheduled transitions. The 17:00 OFF event cleared the plant override. The [requirements matrix](../docs/requirements.md#baseline-02-review-matrix) lists open checks. Relay outputs remained disabled throughout.
+The [physical test report](../docs/esp32-dry-run-2026-12-25.md) records USB installation, schedule persistence, Wi-Fi and time synchronization, Apple Home pairing recovery, independent commands and scheduled transitions. The 17:00 OFF event cleared the plant override. The [requirements matrix](../docs/requirements.md#baseline-02-review-matrix) lists open checks. Relay outputs remained disabled throughout. A temporary build subsequently verified Room control and blocked Plants ON before synchronization. The original application was restored with flash hash verification, retaining Wi-Fi, pairing records and schedule revision 4. See the same report for the instrumentation and evidence limits.
 
 ### Host simulation and remaining work
 

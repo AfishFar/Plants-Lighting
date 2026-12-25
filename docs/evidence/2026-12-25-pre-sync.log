@@ -1,0 +1,60 @@
+2026-12-25T19:56:51.280+01:00 temporary application uploaded and hash verified
+2026-12-25T19:56:51.284+01:00 TEST WINDOW OPEN: NTP delayed three minutes after Wi-Fi connection
+2026-12-25T19:56:51.721+01:00 DRY RUN. Disconnect mains for USB service.
+2026-12-25T19:56:53.826+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163444
+2026-12-25T19:56:58.067+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T19:57:08.511+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=155088
+2026-12-25T19:57:18.978+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=155088
+2026-12-25T19:57:20.513+01:00 TEST manual channel=room on=1 accepted=1 time=waiting
+2026-12-25T19:57:20.630+01:00 DRY RUN plant=0 room=1 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=150720
+2026-12-25T19:57:23.999+01:00 TEST manual channel=room on=0 accepted=1 time=waiting
+2026-12-25T19:57:24.561+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152324
+2026-12-25T19:57:29.219+01:00 TEST manual channel=plant on=1 accepted=0 time=waiting
+2026-12-25T19:57:35.082+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=150680
+2026-12-25T19:57:35.468+01:00 TEST manual channel=plant on=1 accepted=0 time=waiting
+2026-12-25T19:57:45.555+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154788
+2026-12-25T19:57:55.564+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154896
+2026-12-25T19:58:06.002+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154896
+2026-12-25T19:58:16.506+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154896
+2026-12-25T19:58:26.999+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154896
+2026-12-25T19:58:37.400+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154896
+2026-12-25T19:58:47.456+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154864
+2026-12-25T19:58:57.476+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:07.999+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:18.436+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:28.777+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:39.246+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:49.317+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154932
+2026-12-25T19:59:57.891+01:00 TEST NTP starting
+2026-12-25T19:59:59.358+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152088
+2026-12-25T20:00:00.473+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152044
+2026-12-25T20:00:10.981+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:00:13.066+01:00 TEST manual channel=plant on=1 accepted=1 time=synced
+2026-12-25T20:00:13.194+01:00 DRY RUN plant=1 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=150440
+2026-12-25T20:00:18.485+01:00 TEST manual channel=plant on=0 accepted=1 time=synced
+2026-12-25T20:00:18.715+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:00:29.193+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:00:39.678+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:00:50.217+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:01:00.737+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152188
+2026-12-25T20:01:11.167+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152188
+2026-12-25T20:01:21.705+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:01:32.244+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:01:42.709+01:00 DRY RUN plant=0 room=0 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=152080
+2026-12-25T20:01:51.407+01:00 Restoring original application
+2026-12-25T20:02:32.548+01:00 restored application uploaded and hash verified
+2026-12-25T20:02:32.976+01:00 DRY RUN. Disconnect mains for USB service.
+2026-12-25T20:02:35.078+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163444
+2026-12-25T20:02:39.199+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154312
+2026-12-25T20:02:44.145+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154528
+2026-12-25T20:02:54.576+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:05.133+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:15.164+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:25.623+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:36.135+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:46.682+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:03:57.153+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:04:07.158+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:04:17.630+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:04:28.176+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154572
+2026-12-25T20:04:32.672+01:00 Restoration monitoring finished
