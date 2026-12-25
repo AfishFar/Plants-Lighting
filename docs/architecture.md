@@ -60,6 +60,16 @@ Pin compatible HomeSpan and Arduino-ESP32 releases and Go dependencies. Record b
 
 The owner’s handoff reports Ubuntu 24.04.4 LTS, native Nginx 1.24 on ports 80 and 443, active UFW and an existing Certbot timer and reload hook. Treat these as a snapshot. Recheck before deployment.
 
+### SSH access reference
+
+The owner-provided handoff lists the VPS at <178.104.13.151>, SSH port 22, username `root`, and RSA key authentication. It gives the local private key path as `C:\Users\afshi\.ssh\id_rsa`. Example Windows PowerShell command:
+
+```powershell
+ssh -i "$HOME\.ssh\id_rsa" root@178.104.13.151
+```
+
+Treat the IP and local path as owner-provided handoff details and verify they remain current before use. The private key itself and any passphrase must never be copied into this repository, shared through logs, or placed on the VPS. Prefer a restricted deployment account for routine work when available, with root SSH reserved for authorized administration.
+
 | Shared resource | Handoff snapshot and deployment considerations |
 | --- | --- |
 | Capacity | 2 vCPUs, 3.7 GiB RAM (1.7 GiB available), 2 GB swap and 38 GB disk (10 GB free). PhotoPrism indexing and thumbnail generation can reduce headroom. |
