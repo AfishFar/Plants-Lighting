@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plant lighting</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main>
+<h1>Plant lighting</h1>
+<form id="login"><label>Owner password <input id="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<section id="dashboard" hidden>
+<p id="connection" role="status"></p><button id="logout">Sign out</button>
+<section><h2>Plants</h2><p id="plant"></p><button data-channel="plant" data-on="true">On</button> <button data-channel="plant" data-on="false">Off</button></section>
+<section><h2>Room</h2><p id="room"></p><button data-channel="room" data-on="true">On</button> <button data-channel="room" data-on="false">Off</button></section>
+<section><h2>Daily plant schedule</h2><form id="schedule"><label>On <input id="start" type="time" required></label><label>Off <input id="end" type="time" required></label><button>Save schedule</button></form><p id="health"></p></section>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<p>States describe controller commands. Lamp operation is unmeasured.</p>
+</main></body></html>

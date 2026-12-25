@@ -1,0 +1,10 @@
+/var/log/lighting/service.log /var/log/nginx/lighting-error.log {
+    daily
+    rotate 7
+    size 1M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

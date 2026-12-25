@@ -1,0 +1,8 @@
+API TOKEN(ALL zones).txt
+*.env
+*.pem
+*.key
+auth.json
+owner-credentials.txt
+snapshot.json
+backend/lighting-server*

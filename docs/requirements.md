@@ -82,6 +82,10 @@ Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](ar
 
 Updated 25 December 2026. The criteria, decisions and required stages above remain unchanged. P01–P04 retain approval under D-061. **Partial** means a subset was observed on the physical ESP32 with relay outputs disabled. **Open** means the required physical or integration evidence is still missing, even where simulation passed.
 
+The subsequent [VPS verification](vps-verification-2026-12-25.md) records
+backend deployment and simulated device results for R15–R17, R23–R25 and P02.
+The physical and live-browser checks listed there remain open.
+
 See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](evidence/2026-12-25-serial.csv), [simulation results](../firmware/README.md#verification-against-baseline-02) and [architecture](architecture.md). The [controller](../firmware/Lighting/Controller.cpp) owns the schedule and override. The [device layer](../firmware/Lighting/Device.cpp) handles USB, network time and Apple Home. The [remote command interface](../firmware/Lighting/RemoteControl.h) has no live WSS transport.
 
 | ID | Status and evidence | Remaining acceptance checks |

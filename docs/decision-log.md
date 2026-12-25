@@ -81,6 +81,7 @@ Baseline 0.2 consolidates the approved 0.1 design and subsequent decisions throu
 | D-073 | Q-053 resolved (A). Use a permission-restricted Unix domain socket between Nginx and Go. The backend opens no TCP listener, preventing access through the VPN’s local TCP forwarding. |
 | D-074 | Owner approved Cloudflare proxying for lighting.mintech64.pro with Full (strict) TLS and WebSocket support. Restrict the lighting Nginx site to Cloudflare source addresses. Preserve other sites and zone-wide settings. |
 | D-075 | After reviewing the VPS handoff, the owner reaffirmed D-048. Deploy the native Go executable directly under systemd with a dedicated non-root account and no Docker dependency. |
+| D-076 | Owner requested a simpler Let's Encrypt certificate path. Use Certbot HTTP-01 webroot for the lighting hostname through Cloudflare and the dedicated Nginx challenge location. This supersedes the lighting-only DNS-01 credential plan. Existing certificates and zone settings remain unchanged. |
 
 ## User-selected hardware pending electrical verification
 
