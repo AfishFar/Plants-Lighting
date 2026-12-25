@@ -34,4 +34,4 @@ One dry indoor enclosure houses the controller and existing dual relay module. A
 
 Baseline 0.2 retains the schedule and control rules from 0.1. It consolidates the relay mapping and development checks (D-065–071) and the shared VPS deployment design (D-072–075). See the [decision log](decision-log.md) for the remaining relay evidence under Q-023.
 
-The [requirements](requirements.md) define measurable outcomes and exclusions. The [architecture](architecture.md) describes interfaces and unresolved verification needs. Firmware, detailed schematics and deployment are outside this review.
+The [requirements](requirements.md) define measurable outcomes and exclusions. The [architecture](architecture.md) describes interfaces and unresolved verification needs. The [physical ESP32 dry run](esp32-dry-run-2026-12-25.md) records subsequent firmware evidence separately from this design review. Detailed schematics and deployment remain outside the review.

@@ -50,22 +50,27 @@ Restart after saving Wi-Fi and the code. The bridge checks for locally provision
 
 ## Verification against baseline 0.2
 
+### Physical ESP32 dry run · 25 December 2026
+
+The [physical test report](../docs/esp32-dry-run-2026-12-25.md) records USB installation, schedule persistence, Wi-Fi and time synchronization, Apple Home pairing recovery, independent commands and scheduled transitions. The 17:00 OFF event cleared the plant override. The [requirements matrix](../docs/requirements.md#baseline-02-review-matrix) lists open checks. Relay outputs remained disabled throughout.
+
+### Host simulation and remaining work
+
 Host simulation uses GCC 14.2 and [controller.cpp](tests/controller.cpp) with independent UTC and monotonic inputs. P and R in the printed traces denote plant and room. Plus means ON and minus means OFF. No board was attached.
 
 | IDs | Implementation and evidence | Result |
 |---|---|---|
 | R01, R06 | Controller boundaries at winter and summer UTC offsets, one second before and after each transition | S1 passed. S2 drift and S5 loads pending |
-| R02, R14 | Manual noon OFF and evening ON, same-state event revision increments | S1 core passed including simultaneous OFF, independent room revision and 4999/5000 ms expiry. Interface checks pending |
+| R02, R14 | Manual noon OFF and evening ON, same-state event revision increments | S1 core passed including simultaneous OFF, independent room revision and 4999/5000 ms expiry. Apple Home subset observed. Full interface cases pending |
 | R03, R04, P03 | Strict schedule parser, single NVS scalar, simulated failed save, automatic and overridden edits | S1 passed for all 1,036,080 valid schedule pairs, failed saves, stale and expired edits. Interrupted flash writes and web integration pending |
 | R05, P04 | Restart at noon and night, room commands before sync, plant ON blocked | S4 simulation passed. Missing ticket rejected in simulation |
 | R07, R08 | Two daily cycles without sync, warning at 24 h, forward skips, repeated OFF and both DST transitions | S1 passed. Network retry and physical accuracy pending |
 | R09, R10 | Injected reset counts, fourth fault, recovery at 300 seconds | S4 state logic passed. Real watchdog stall, connectivity and VPS report pending |
-| R11, R18 | Device bridge and serial setup, input bounds and invalid code checks | Compiled. S1 parser passed. S2 and S3 pairing, Siri, credential replacement and upgrade persistence pending |
+| R11, R18 | Device bridge and serial setup, input bounds and invalid code checks | Compiled. S1 parser passed. Local pairing and confirmed reset passed on hardware. Siri, reset cancellation, credential replacement and upgrade persistence pending |
 | R12–R17, R23–R25, P01–P04 | Remote path including WSS authentication, freshness, acknowledgements and dashboard | Transport and deployment pending. D-072–075 specify wss://lighting.mintech64.pro/ws/device through Cloudflare. No server changes |
 | R19 | A 5 V, 2 A adapter powers the ESP32 via Micro-USB. The board’s 5 V pin and GND supply the dual relay module. | S2 accepted by the owner after a multimeter voltage check under [D-064](../docs/decision-log.md). No further power-path checks required. |
 | R20 | Simulated startup preloads both outputs HIGH. Q-023 remains open for polarity, 3.3 V compatibility, coil suppression and reset behavior. | S2 and S4 pending. With mains disconnected, verify coil release and zero unintended activations during power-up, reset, brownout and USB flashing. |
 | R21 | All four combinations passed on simulated pins | S2 isolated-load checks and S5 commissioning pending. Mains safety remains unverified. |
-
 | R22 | Simulated GPIO 25 LOW then HIGH followed by GPIO 26 LOW then HIGH | S1 mapping passed. S2 physical channel isolation pending |
 
 ### Emulator findings
@@ -76,7 +81,7 @@ R03 and R05 passed with DIO. Both channels started OFF while waiting for synchro
 
 Run `python3 tests/emulator.py --provision` after the DIO build for the optional R18 checks. Disposable Wi-Fi and HomeKit setup-code writes passed. No physical board, Apple Home session or live network was used.
 
-**R11 / R18 integration blocked in QEMU.** On the provisioned boot the optional test encountered LoadStorePIFAddrError at 0x60033c00. Decoding the DIO ELF showed `wifi_hw_start → esp_phy_enable → esp_phy_load_cal_and_init → register_chipv7_phy`. The fault occurred during Wi-Fi radio initialization before the bridge status and unpair checks. Verify on an isolated ESP32 with mains disconnected. Pairing, independent Apple Home accessory operation, Siri, pairing reset, upgrade preservation and simultaneous TLS activity remain unverified.
+**R11 / R18 integration blocked in QEMU.** On the provisioned boot the optional test encountered LoadStorePIFAddrError at 0x60033c00. Decoding the DIO ELF showed `wifi_hw_start → esp_phy_enable → esp_phy_load_cal_and_init → register_chipv7_phy`. The fault occurred during Wi-Fi radio initialization before the bridge status and unpair checks. The isolated board subsequently passed local pairing, independent commands and confirmed pairing reset. The emulator issue remains open, as do Siri, upgrade preservation and simultaneous WSS activity.
 
 ## Windows USB handoff
 
@@ -88,4 +93,4 @@ py -m pip install esptool==5.1.0
 py flash.py
 ```
 
-Continue only after a successful compile. Select the ESP32 COM port. The script checks for a dry run and a 4 MiB device, backs up flash under Lighting/build/esp32.esp32.esp32 and writes the exported segments. Move the private backup outside the project before cleaning or rebuilding. Verify startup with the serial status command. Physical USB upload remains untested.
+Continue only after a successful compile. Select the ESP32 COM port. The script checks for a dry run and a 4 MiB device, backs up flash under Lighting/build/esp32.esp32.esp32 and writes the exported segments. Move the private backup outside the project before cleaning or rebuilding. Verify startup with the serial status command. The physical dry run used esptool with a separate backup and the exported segments. The interactive flash.py workflow itself remains untested.

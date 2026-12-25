@@ -2,7 +2,7 @@
 
 Approved baseline 0.2 · [Decision log](decision-log.md) · [Architecture](architecture.md)
 
-Each R row translates confirmed decisions into an acceptance test. P rows are additional criteria approved with baseline 0.1. D numbers refer to the decision log. R19 records owner acceptance under D-064. Other tests remain pending. Output state means the controller command. A bench measurement is independent of installed feedback.
+Each R row translates confirmed decisions into an acceptance test. P rows are additional criteria approved with baseline 0.1. D numbers refer to the decision log. R19 records owner acceptance under D-064. The [review matrix](#baseline-02-review-matrix) tracks observed results and open checks. Output state means the controller command. A bench measurement is independent of installed feedback.
 
 **Working assumption (D-065).** Both relay inputs are active LOW (LOW = ON, HIGH = OFF). Q-023 remains open. R20 applies even while GPIOs are undriven.
 
@@ -74,16 +74,33 @@ For every test record requirement ID, build and board revision, conditions, obse
 
 ## Baseline 0.2 review matrix
 
-The rows above define the checks and stages for each ID. P01–P04 retain approval under D-061. Section names below refer to the [architecture](architecture.md) unless marked as concept. No implementation or deployment evidence exists yet.
+Updated 25 December 2026. The criteria, decisions and required stages above remain unchanged. P01–P04 retain approval under D-061. **Partial** means a subset was observed on the physical ESP32 with relay outputs disabled. **Open** means the required physical or integration evidence is still missing, even where simulation passed.
 
-| IDs | Scope and design section | Evidence or next check | Status |
-| --- | --- | --- | --- |
-| R01–R04, P03 | Internal design and message semantics | Schedule boundaries, overrides and atomic edits | Planned |
-| R05–R10, P04 | Internal design and concept operating conditions | Independent restart states, clock corrections, drift and watchdog recovery | Planned |
-| R11–R14, P01 | Interface contracts and message semantics | Pairing, latency, expiry, acknowledgements and disconnects | Planned |
-| R15, P02 | Security and maintenance | Credentials, sessions and per-client throttling through Cloudflare | Planned |
-| R16, R23–R25 | Shared VPS constraints | Handoff describes existing services only. Verify renewal, socket isolation, proxy routing and rollback during deployment. | Planned |
-| R17–R18 | Interface contracts | Snapshot recovery, USB persistence and pairing reset | Planned |
-| R19 | Concept physical scope and limits | Owner reported satisfactory voltage (D-064). No load or stability measurement recorded. | Owner accepted |
-| R20, R22 | Interface contracts and unresolved evidence | Q-023 remains open. Check input compatibility, assumed polarity, reset and channel mapping with mains disconnected. | Planned |
-| R21 | Concept physical scope and limits | Simulated loads only while mains safety remains unresolved | Simulated checks planned, actual loads blocked |
+See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](evidence/2026-12-25-serial.csv), [simulation results](../firmware/README.md#verification-against-baseline-02) and [architecture](architecture.md). The [controller](../firmware/Lighting/Controller.cpp) owns the schedule and override. The [device layer](../firmware/Lighting/Device.cpp) handles USB, network time and Apple Home. The [remote command interface](../firmware/Lighting/RemoteControl.h) has no live WSS transport.
+
+| ID | Status and evidence | Remaining acceptance checks |
+| --- | --- | --- |
+| R01 | Partial. S1 winter and summer logic passed. Dry run observed temporary ON/OFF and default winter OFF with Room unchanged. | Observe default 07:00 ON, summer boundaries and S5 load response. |
+| R02 | Partial. S3 Apple Home OFF then ON, followed by automatic override release at 17:00. | Run separate noon OFF and 20:00 ON cases through the following events on each interface, including same-state events. |
+| R03 | Partial. USB accepted the valid pair, rejected five invalid pairs, retained rev 1 through reset and rev 2 through power loss. | Power-cycle with the nondefault pair and repeat validation and shared persistence through the dashboard. |
+| R04 | S1 passed. Live edits immediately recalculated the automatic state. | The physical run did not repeat the exact 18:00 extension or edit under manual OFF. |
+| R05 | Partial. Both OFF before synchronization, then Plants ON inside the window. | S4 restart from both ON with override, pre-sync Room command and noon/night recovery. |
+| R06 | Partial. Three synchronized changes first appeared within 1 s on the PC. | Establish ±5 s against an independently verified reference and ±60 s after 24 h powered without synchronization. |
+| R07 | Open. S1 simulated two offline cycles and warning. | Verify powered 48 h Wi-Fi outage, 24 h warning, retry and recovery on the board. |
+| R08 | S1 passed for clock skips, repeats and both Stockholm clock changes. | No physical clock jumps were exercised. The specified stage is simulation. |
+| R09 | Open. Sampled watchdog count stayed zero. | Inject a controller stall, measure reset time and cause, check recovery and separate 60 s Wi-Fi and VPS outages. |
+| R10 | Open. S4 state logic simulated. | Induce repeated watchdog resets, verify inhibition, fault report and restart of the 300 s recovery timer. |
+| R11 | Partial. S3 local pairing and four independent commands passed without WSS. | Test concurrent WSS, controlled VPS disconnection and Siri general lighting behavior. |
+| R12, R13 | Open. No live web transport. | Exercise ping timeout, disconnect, authenticated resync, no replay, matching confirmations and 5 s unconfirmed handling. |
+| R14 | S1 controller checks passed. | S4 delayed, superseded and expired requests and late confirmations across the integrated path. |
+| R15, P02 | Open. Local Wi-Fi provisioning does not exercise dashboard security. | Verify owner access, tokens, certificates, secret handling, sessions, cross-site defenses and proxy-aware throttling. |
+| R16, R23–R25 | Open. No deployment in this run. | Verify TLS renewal, service lifecycle, Unix socket isolation, Cloudflare routing and origin restrictions, coexistence and rollback. |
+| R17 | Open. No backend snapshot test. | Restart offline, retain last-known data and reconcile without writes. |
+| R18 | Partial. USB upload, Wi-Fi restart, schedule persistence, confirmed pairing reset and re-pairing observed. | Test Wi-Fi replacement, VPS settings and token, reset cancellation, complete configuration retention and a routine update with existing pairing. Verify USB-only restrictions. |
+| R19 | S2 owner accepted under D-064. | No additional power-path checks required. Acceptance does not cover R20 or Q-023. |
+| R20 | Open. Dry-run resets and flashing supplied no electrical traces. | Capture both channels during startup, reset, brownout and flashing. Check coil release and unintended pulses. |
+| R21 | Open. All four commanded combinations observed. | Verify enclosure and outlet design, isolated loads and S5 commissioning. Actual loads blocked while mains safety remains unresolved. |
+| R22 | Open. S1 pin mapping simulated. | Resolve Q-023, then verify GPIO 25/26, IN1/IN2 and coil isolation with mains disconnected. |
+| P01 | Open. Serial receipt times alone cannot establish client latency. | Measure both clients for ten commands per channel under healthy connectivity. |
+| P03 | S1 stale, expired and failed saves simulated. | S4 interrupt a real save and verify recovery of one complete pair. |
+| P04 | Partial. Plants stayed OFF while waiting for time. S1 exercised unavailable time. | S4 explicitly attempt plant ON and local Room control before sync and verify rejection when freshness cannot be established. |
