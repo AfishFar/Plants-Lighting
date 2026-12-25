@@ -1,6 +1,6 @@
 # Plant and room lighting controller
 
-Approved baseline 0.1 · Personal indoor installation · Based on [decisions D-001 through D-064](decision-log.md)
+Approved baseline 0.2 · Personal indoor installation · Based on [decisions D-001 through D-075](decision-log.md)
 
 ## Purpose
 
@@ -8,7 +8,7 @@ One ESP32 controls two independent 230 V lighting outlets. The plant lights foll
 
 ## Everyday use
 
-The owner pairs one HomeSpan bridge in Apple Home over local Wi-Fi. The plant channel appears as a switch to reduce accidental overrides from general lighting commands. The room channel appears as a light. Away from home, the owner signs into a dashboard on the existing VPS. Neither an Apple home hub nor inbound access to the home router is needed for this web path.
+The owner pairs one HomeSpan bridge in Apple Home over local Wi-Fi. The plant channel appears as a switch to reduce accidental overrides from general lighting commands. The room channel appears as a light. Away from home, the owner signs into the dashboard at https://lighting.mintech64.pro on the shared VPS. Cloudflare terminates TLS for both remote connections and establishes a separate TLS connection to Nginx. Neither an Apple home hub nor inbound access to the home router is needed for this web path.
 
 The owner can edit the daily times from the dashboard or USB configurator. The ESP32 stores the schedule and decides the output states. A change to the schedule takes effect immediately unless a manual override is active. The next event under the new schedule ends that override.
 
@@ -31,5 +31,7 @@ One dry indoor enclosure houses the controller and existing dual relay module. A
 **Keep the photographed assembly disconnected from mains.** Possible exposed copper at a terminal, isolation, protection and enclosure suitability remain unresolved. The design review cannot establish safety for mains use. Load sizing, electrical inspection and endurance testing are outside the agreed verification scope.
 
 ## Review package
+
+Baseline 0.2 retains the schedule and control rules from 0.1. It consolidates the relay mapping and development checks (D-065–071) and the shared VPS deployment design (D-072–075). See the [decision log](decision-log.md) for the remaining relay evidence under Q-023.
 
 The [requirements](requirements.md) define measurable outcomes and exclusions. The [architecture](architecture.md) describes interfaces and unresolved verification needs. Firmware, detailed schematics and deployment are outside this review.

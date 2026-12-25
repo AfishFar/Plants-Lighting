@@ -1,6 +1,6 @@
 # ESP32 lighting control decision log
 
-The owner approved baseline 0.1. Only explicit agreements enter the confirmed record.
+Baseline 0.2 consolidates the approved 0.1 design and subsequent decisions through D-075. Later decisions supersede earlier ones where explicitly stated. Hardware observations and assumptions remain distinct from test results.
 
 ## Confirmed decisions and constraints
 
@@ -70,6 +70,17 @@ The owner approved baseline 0.1. Only explicit agreements enter the confirmed re
 | D-062 | Owner selected the photographed YuRobot power module to supply both boards. This supersedes the normal power routing in D-008 and D-037. D-035 records an available adapter only. Input source and electrical suitability remain open. |
 | D-063 | Owner returned to Option A, superseding D-062 and closing Q-051. Use D-008 and D-037 as the target pending R19 and R20 verification. |
 | D-064 | Q-052 closed by owner acceptance. The owner checked the 5 V pin with a multimeter and reported satisfactory voltage. Accept Option A for R19 without further power-path checks, superseding the verification condition in D-037 and D-063. R20 remains separate. |
+| D-065 | Owner approved assuming active LOW for both relay inputs (LOW energizes, HIGH releases). Actual polarity remains unverified under Q-023. R20 remains pending. |
+| D-066 | Owner approved GPIO 25 for plant lighting and GPIO 26 for room lighting. |
+| D-067 | Owner approved GPIO 25 → IN1 → relay 1 for plant lighting and GPIO 26 → IN2 → relay 2 for room lighting. |
+| D-068 | Owner confirms the relay jumper has remained installed in the same position since last year. Its electrical function and 3.3 V input compatibility remain unverified under Q-023. |
+| D-069 | The owner reports that last year ESP32 GPIOs drove IN1 and IN2 directly through jumper wires without additional components. Prior operation leaves 3.3 V compatibility and reset behaviour unverified (Q-023, R20). |
+| D-070 | The owner does not recall whether either relay activated briefly during power-up or reset last year. R20 remains pending. |
+| D-071 | Retain the existing two-channel module, jumper position and proposed direct GPIO interface. Verify compatibility and startup behaviour during development with mains disconnected. Q-023 remains open for evidence. |
+| D-072 | Use lighting.mintech64.pro on the existing Ubuntu VPS. Preserve all existing services and access controls. Use a dedicated Nginx site and certificate with existing Certbot. See shared VPS constraints in the architecture and R23. |
+| D-073 | Q-053 resolved (A). Use a permission-restricted Unix domain socket between Nginx and Go. The backend opens no TCP listener, preventing access through the VPN’s local TCP forwarding. |
+| D-074 | Owner approved Cloudflare proxying for lighting.mintech64.pro with Full (strict) TLS and WebSocket support. Restrict the lighting Nginx site to Cloudflare source addresses. Preserve other sites and zone-wide settings. |
+| D-075 | After reviewing the VPS handoff, the owner reaffirmed D-048. Deploy the native Go executable directly under systemd with a dedicated non-root account and no Docker dependency. |
 
 ## User-selected hardware pending electrical verification
 
@@ -86,9 +97,9 @@ The user has an iPad and no Apple TV. The remote browser interface requires neit
 
 ## Open questions
 
-| ID | Decision | Recommendation awaiting review |
+| ID | Decision | Follow-up |
 | --- | --- | --- |
-| Q-023 | Which two-channel module is installed? Partially identified from the photo. | Verify the board interface from its documentation or low-voltage tests with mains disconnected. Verify both channels stay OFF through power-up and reset before approving the control interface. |
+| Q-023 | Which two-channel module is installed? Partially identified from the photo. | During development (D-071), verify the board interface from its documentation or low-voltage tests with mains disconnected. Verify both channels stay OFF through power-up and reset before approving the control interface. |
 
 ## Approved baseline
 
