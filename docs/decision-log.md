@@ -67,13 +67,17 @@ The owner approved baseline 0.1. Only explicit agreements enter the confirmed re
 | D-059 | Q-050 scope change. Exclude electrical inspection and endurance testing from the project verification plan. Electrical protection remains a design topic. Mains safety and long-term reliability remain unverified. |
 | D-060 | Q-050 approved as revised. Use automated software tests, low-voltage bench tests with mains disconnected, integration tests, fault injection and supervised functional commissioning. Link applicable requirements to measurable checks. |
 | D-061 | Owner approved the system concept, requirements including P01–P04 and architecture as baseline 0.1. Hardware verification remains open. |
+| D-062 | Owner selected the photographed YuRobot power module to supply both boards. This supersedes the normal power routing in D-008 and D-037. D-035 records an available adapter only. Input source and electrical suitability remain open. |
+| D-063 | Owner returned to Option A, superseding D-062 and closing Q-051. Use D-008 and D-037 as the target pending R19 and R20 verification. |
+| D-064 | Q-052 closed by owner acceptance. The owner checked the 5 V pin with a multimeter and reported satisfactory voltage. Accept Option A for R19 without further power-path checks, superseding the verification condition in D-037 and D-063. R20 remains separate. |
 
 ## User-selected hardware pending electrical verification
 
+- Q-052 photo evidence. Front views show an AZ-Delivery ESP32-WROOM-32 module on a 38-pin DevKitC-style carrier with Micro-USB. The lower-left header beside RST appears marked 5V. Carrier revision, USB routing and available header current remain unverified. R19 is closed under D-064. R20 remains open.
 - Q-023 photo evidence. Both TONGLING JQC-3FF-S-Z relays are marked 5 V DC for the coils. A four-pin control connector and a jumper are visible. The exact module model is unresolved.
 - Safety observation. Copper strands appear to protrude at the upper screw terminal beside the brown wire in the supplied photo. Keep mains disconnected until a qualified person has checked the terminations, corrected defects and verified mains protection and the enclosure.
-- D-037 verification pending. The adapter rating alone does not establish available current at the board header. Confirm the exact board supports supplying the relay module from this pin. Verify the cable, power path and supply stability with Wi-Fi active and both relay coils energized.
-- The coil rating does not establish control input voltage. Module supply arrangement, input polarity, 3.3 V logic compatibility, coil suppression, reset behaviour and mains isolation remain unverified. Contact suitability for the actual loads and startup currents is unverified.
+- D-064 evidence limits. No numerical reading or load conditions were reported. Available current and stability under combined Wi-Fi and relay load were not demonstrated.
+- The coil rating does not establish control input voltage. Input polarity, 3.3 V logic compatibility, coil suppression, reset behaviour and mains isolation remain unverified. Contact suitability for the actual loads and startup currents is unverified.
 - Plug type and mains protection remain open. With a reversible plug, the switched conductor may be neutral and the outlet may remain live when OFF. Protective earth, where present, must remain continuous. No electrical safety verification has been completed.
 
 ## Remote access context

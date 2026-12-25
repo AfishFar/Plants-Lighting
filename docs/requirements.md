@@ -2,14 +2,14 @@
 
 Approved baseline 0.1 · [Decision log](decision-log.md) · [Architecture](architecture.md)
 
-Each R row translates confirmed decisions into an acceptance test. P rows are additional criteria approved with baseline 0.1. D numbers refer to the decision log. No tests have run. Output state means the controller command. A bench measurement is independent of installed feedback.
+Each R row translates confirmed decisions into an acceptance test. P rows are additional criteria approved with baseline 0.1. D numbers refer to the decision log. R19 records owner acceptance under D-064. Other tests remain pending. Output state means the controller command. A bench measurement is independent of installed feedback.
 
 ## Verification method
 
 | Stage | Method and evidence |
 | --- | --- |
 | S1 | Automated tests with controlled clocks and simulated messages. Save inputs, expected outcomes and assertions. |
-| S2 | Low-voltage bench tests with mains disconnected. Capture supply and relay control traces on the actual board. |
+| S2 | Low-voltage bench tests with mains disconnected. Capture relay control traces on the actual board. |
 | S3 | Integration with Apple Home, dashboard, Nginx and ESP32. Record timestamps and redacted logs. |
 | S4 | Inject faults using simulation or the isolated bench. Record recovery sequence and reset reason. |
 | S5 | Supervised functional commissioning. Record each channel’s observed response. Use simulated loads while mains safety remains unresolved. Mark actual-load commissioning pending. |
@@ -48,7 +48,7 @@ For every test record requirement ID, build and board revision, conditions, obse
 
 | ID | Decisions | Acceptance criterion | Stage |
 | --- | --- | --- | --- |
-| R19 | D-001, 008, 032, 035–037 | Verify exact board documentation permits the VIN supply path. With the 5 V 2 A adapter, Wi-Fi traffic and both 5 V coils active, measure rails within documented operating limits and zero brownout resets. Block if limits are unavailable. | S2 |
+| R19 | D-008, 032, 035, 064 | Power the ESP32 via Micro-USB from the 5 V, 2 A adapter and supply the dual relay module from the board’s 5 V pin and GND. Accepted on the owner’s reported multimeter voltage check. No further power-path verification required. | S2 · owner accepted |
 | R20 | D-038 | Capture both channels during power-up, reset, brownout reset and USB flashing. Previously energized coils release on reset. Zero unintended relay activations before a permitted command. | S2, S4 |
 | R21 | D-009, 030–034 | Confirm design record specifies one dry indoor enclosure, one mains plug and two independently single-pole switched outlets. Demonstrate all four ON/OFF combinations with isolated test loads. Record actual-light results separately if available. | S2, S5 |
 

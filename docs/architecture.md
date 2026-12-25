@@ -58,7 +58,8 @@ Pin compatible HomeSpan and Arduino-ESP32 releases and Go dependencies. Record b
 
 ## Unresolved evidence and safety limits
 
-- **Q-023** remains open. Obtain the exact module revision or characterize it with mains disconnected. Verify 3.3 V input compatibility, polarity, coil suppression, reset behaviour and board supply path. A 5 V coil label cannot establish those properties.
+- **Q-023** remains open. Obtain the exact module revision or characterize it with mains disconnected. Verify 3.3 V input compatibility, polarity, coil suppression, and reset behaviour. A 5 V coil label cannot establish those properties.
+- **R19 · D-064.** The owner accepted the Micro-USB supply and 5 V header arrangement after a voltage check. This leaves GPIO compatibility and R20 startup behaviour separate from power acceptance.
 - **230 V protection** remains unverified. The photograph suggests exposed strands. Keep mains disconnected. The design must address touch protection, conductor retention, strain relief, overcurrent protection, separation of mains from accessible USB and low-voltage circuits, and continuity of protective earth where applicable. Plug type, insulation ratings, allowable spacing, protection ratings and load suitability remain unresolved. No electrical inspection or endurance test is included. This draft cannot establish readiness for mains operation.
 - **Deployment** still needs the actual hostname, DNS, Nginx port availability, certificate renewal mechanism and VPS environment confirmed. Verify local 2.4 GHz Wi-Fi and multicast discovery. No server changes have been made.
 - **Approved choices** include P01–P04, event ordering, message freshness, dashboard transport, security defaults and storage. Hardware evidence remains pending independently of document approval.

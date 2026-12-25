@@ -1,6 +1,6 @@
 # Plant and room lighting controller
 
-Approved baseline 0.1 · Personal indoor installation · Based on [decisions D-001 through D-060](decision-log.md)
+Approved baseline 0.1 · Personal indoor installation · Based on [decisions D-001 through D-064](decision-log.md)
 
 ## Purpose
 
@@ -26,7 +26,7 @@ The owner can edit the daily times from the dashboard or USB configurator. The E
 
 ## Physical scope and limits
 
-One dry indoor enclosure houses the controller and existing dual relay module. A shared mains plug feeds both outlets. A separate USB adapter powers the electronics. Disconnecting USB power cannot isolate mains. A single-pole OFF command may leave live conductors at an outlet.
+One dry indoor enclosure houses the controller and existing dual relay module. A shared mains plug feeds both outlets. A 5 V, 2 A adapter powers the ESP32 through Micro-USB. The board’s 5 V pin and GND supply the relay module (D-064). Disconnecting USB power cannot isolate mains. A single-pole OFF command may leave live conductors at an outlet.
 
 **Keep the photographed assembly disconnected from mains.** Possible exposed copper at a terminal, isolation, protection and enclosure suitability remain unresolved. The design review cannot establish safety for mains use. Load sizing, electrical inspection and endurance testing are outside the agreed verification scope.
 
