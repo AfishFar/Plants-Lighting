@@ -36,13 +36,18 @@ type Message struct {
 	ExpectedRevision uint64    `json:"expectedRevision"`
 	Reason           string    `json:"reason,omitempty"`
 }
+type grant struct {
+	key    string
+	ticket uint64
+	at     time.Time
+}
 type device struct {
-	conn     *websocket.Conn
-	session  uint64
-	ticket   uint64
-	ticketAt time.Time
-	ready    bool
-	write    sync.Mutex
+	conn    *websocket.Conn
+	session uint64
+	ticket  uint64
+	grants  []grant
+	ready   bool
+	write   sync.Mutex
 }
 
 func (d *device) send(m Message) error {
@@ -78,7 +83,14 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	return true
 }
 func (s *server) viewLocked() any {
-	return map[string]any{"online": s.device != nil && s.device.ready, "snapshot": s.snap}
+	v := map[string]any{"online": s.device != nil && s.device.ready, "snapshot": s.snap}
+	if d := s.device; d != nil && d.ready && len(d.grants) > 0 {
+		g := d.grants[len(d.grants)-1]
+		if time.Since(g.at) < 5*time.Second {
+			v["freshness"] = g.key
+		}
+	}
+	return v
 }
 func (s *server) broadcastLocked(v any) {
 	for ch := range s.subscribers {
@@ -219,15 +231,20 @@ func (s *server) command(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Channel  string    `json:"channel"`
-		On       *bool     `json:"on"`
-		Schedule *Schedule `json:"schedule"`
-		Revision uint64    `json:"revision"`
+		Channel   string    `json:"channel"`
+		On        *bool     `json:"on"`
+		Schedule  *Schedule `json:"schedule"`
+		Revision  *uint64   `json:"revision"`
+		Freshness string    `json:"freshness"`
 	}
 	if !decode(w, r, &req) {
 		return
 	}
-	m := Message{Version: 1, ID: randomString(), ExpectedRevision: req.Revision}
+	if req.Revision == nil {
+		http.Error(w, "missing revision", 400)
+		return
+	}
+	m := Message{Version: 1, ID: randomString(), ExpectedRevision: *req.Revision}
 	if r.URL.Path == "/api/command" {
 		if (req.Channel != "plant" && req.Channel != "room") || req.On == nil || req.Schedule != nil {
 			http.Error(w, "invalid command", 400)
@@ -246,7 +263,15 @@ func (s *server) command(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	d := s.device
-	if d == nil || !d.ready || d.ticket == 0 || time.Since(d.ticketAt) >= 5*time.Second {
+	if d != nil && d.ready {
+		for _, g := range d.grants {
+			if req.Freshness == g.key && time.Since(g.at) < 5*time.Second {
+				m.Ticket = g.ticket
+				break
+			}
+		}
+	}
+	if m.Ticket == 0 {
 		s.mu.Unlock()
 		http.Error(w, "offline", 409)
 		return
@@ -257,7 +282,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m.Session = d.session
-	m.Ticket = d.ticket
+
 	s.pending[m.ID] = time.Now()
 	// Keep connection replacement serialized with the send.
 	err := d.send(m)
@@ -281,13 +306,15 @@ func (s *server) command(w http.ResponseWriter, r *http.Request) {
 	})
 	writeJSON(w, map[string]string{"id": m.ID, "status": "pending"})
 }
-func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
-	if !s.auth.deviceOK(r) {
-		http.Error(w, "unauthorized", 401)
-		return
+func (s *server) abandonLocked() {
+	for id := range s.pending {
+		s.broadcastLocked(map[string]any{"type": "unconfirmed", "id": id})
+		delete(s.pending, id)
 	}
+}
+func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 	initial, e := loadCredentials(s.auth.path)
-	if e != nil {
+	if e != nil || !deviceOK(r, initial) {
 		http.Error(w, "unauthorized", 401)
 		return
 	}
@@ -308,6 +335,7 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 	d := &device{conn: conn, session: id}
 	s.mu.Lock()
 	if old := s.device; old != nil {
+		s.abandonLocked()
 		_ = old.conn.Close()
 	}
 	s.device = d
@@ -319,7 +347,7 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 		defer s.mu.Unlock()
 		if s.device == d {
 			s.device = nil
-			clear(s.pending)
+			s.abandonLocked()
 			s.publishLocked()
 		}
 	}()
@@ -366,9 +394,15 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 		}
 		switch m.Type {
 		case "ticket":
-			if m.Ticket != 0 {
+			if m.Ticket > d.ticket {
 				d.ticket = m.Ticket
-				d.ticketAt = time.Now()
+				d.grants = append(d.grants, grant{randomString(), m.Ticket, time.Now()})
+				if len(d.grants) > 5 {
+					d.grants = d.grants[1:]
+				}
+				if d.ready {
+					s.broadcastLocked(map[string]any{"type": "freshness", "key": d.grants[len(d.grants)-1].key})
+				}
 			}
 		case "snapshot":
 			if m.Snapshot == nil || !validPeriod(m.Snapshot.Schedule) {
@@ -384,8 +418,12 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 			d.ready = true
 			s.publishLocked()
 		case "applied", "rejected":
-			if _, ok := s.pending[m.ID]; ok {
+			if sent, ok := s.pending[m.ID]; ok {
 				delete(s.pending, m.ID)
+				if time.Since(sent) >= 5*time.Second {
+					m.Type = "unconfirmed"
+					m.Reason = ""
+				}
 				s.broadcastLocked(map[string]any{"type": m.Type, "id": m.ID, "reason": m.Reason})
 				_ = d.send(Message{Version: 1, Type: "state_request", Session: id})
 			}

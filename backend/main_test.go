@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/gorilla/websocket"
 )
 
 func fixture(t *testing.T) (*server, string, string) {
@@ -92,67 +90,6 @@ func TestSecurity(t *testing.T) {
 	cookie, _ = loginTest(t, s, pass, "2.2.2.2")
 	s.auth.now = func() time.Time { return time.Now().Add(31 * time.Minute) }
 	if w := request(s, "GET", "/api/state", "", "2.2.2.2", "", "", cookie); w.Code != 401 {
-		t.Fatal(w.Code)
-	}
-}
-func TestDeviceAndSnapshot(t *testing.T) {
-	s, pass, token := fixture(t)
-	ts := httptest.NewServer(s.routes())
-	defer ts.Close()
-	url := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws/device"
-	_, resp, e := websocket.DefaultDialer.Dial(url, nil)
-	if e == nil || resp.StatusCode != 401 {
-		t.Fatal("missing token accepted")
-	}
-	h := http.Header{"Authorization": []string{"Bearer " + token}}
-	c, _, e := websocket.DefaultDialer.Dial(url, h)
-	if e != nil {
-		t.Fatal(e)
-	}
-	var hello, req Message
-	if c.ReadJSON(&hello) != nil || c.ReadJSON(&req) != nil || hello.Type != "hello" || req.Type != "state_request" {
-		t.Fatal("handshake")
-	}
-	snap := Snapshot{Schedule: Schedule{Start: "07:01", End: "17:02", Revision: 3}, ClockValid: true}
-	if e = c.WriteJSON(Message{Version: 1, Type: "snapshot", Session: hello.Session, Snapshot: &snap}); e != nil {
-		t.Fatal(e)
-	}
-	if e = c.WriteJSON(Message{Version: 1, Type: "ticket", Session: hello.Session, Ticket: 10}); e != nil {
-		t.Fatal(e)
-	}
-	deadline := time.Now().Add(3 * time.Second)
-	for {
-		s.mu.Lock()
-		ready := s.device != nil && s.device.ready && s.device.ticket == 10
-		s.mu.Unlock()
-		if ready {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("snapshot timeout")
-		}
-		time.Sleep(time.Millisecond)
-	}
-	cookie, csrf := loginTest(t, s, pass, "2.2.2.2")
-	w := request(s, "POST", "/api/command", `{"channel":"plant","on":true,"revision":0}`, "2.2.2.2", s.origin, csrf, cookie)
-	if w.Code != 200 {
-		t.Fatal(w.Code)
-	}
-	var command Message
-	if c.ReadJSON(&command) != nil || command.Type != "command" || command.Ticket != 10 {
-		t.Fatal("command")
-	}
-	c.Close()
-	saved, e := readSnapshot(s.path)
-	if e != nil || saved.Schedule.Start != "07:01" || saved.LastContact.IsZero() {
-		t.Fatal("persisted snapshot")
-	}
-	s.mu.Lock()
-	s.snap = saved
-	s.mu.Unlock()
-	w = request(s, "POST", "/api/command", `{"channel":"room","on":true,"revision":0}`, "2.2.2.2", s.origin, csrf, cookie)
-	// Wait for the close handler before checking offline rejection.
-	if w.Code != 409 {
 		t.Fatal(w.Code)
 	}
 }

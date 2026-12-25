@@ -248,11 +248,7 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request, password string) {
 	http.SetCookie(w, &http.Cookie{Name: "__Host-lighting", Value: id, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 	writeJSON(w, map[string]string{"csrf": csrf})
 }
-func (a *auth) deviceOK(r *http.Request) bool {
-	c, e := loadCredentials(a.path)
-	if e != nil {
-		return false
-	}
+func deviceOK(r *http.Request, c Credentials) bool {
 	const prefix = "Bearer "
 	h := r.Header.Get("Authorization")
 	return len(h) > len(prefix) && h[:len(prefix)] == prefix && subtle.ConstantTimeCompare(digest(h[len(prefix):]), c.DeviceHash) == 1

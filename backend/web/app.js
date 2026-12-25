@@ -1,5 +1,12 @@
 "use strict";
 const el = id => document.getElementById(id);
+let expiry;
+function refreshKey(key) {
+  clearTimeout(expiry);
+  state.freshness = key;
+  document.querySelectorAll("[data-channel], #schedule button").forEach(b => {b.disabled = !(state.online && key);});
+  if (key) expiry = setTimeout(() => {if (state) refreshKey(null);}, 5000);
+}
 let csrf = "", state = null, stream = null, pending = new Set(), outcomes = new Map();
 const notice = text => { el("notice").textContent = text; };
 async function api(path, body) {
@@ -35,7 +42,7 @@ function render() {
     }
     el("health").textContent = [snap.override && "Manual override", !snap.clockValid && "Clock unavailable", snap.clockWarning && "Time synchronization overdue", snap.safeMode && "Safe mode"].filter(Boolean).join(" · ");
   }
-  document.querySelectorAll("[data-channel], #schedule button").forEach(b => {b.disabled = !online;});
+  refreshKey(state.freshness);
 }
 async function start() {
   const data = await api("/api/state");
@@ -45,6 +52,7 @@ async function start() {
   stream = new EventSource("/api/events");
   stream.onmessage = event => {
     const m = JSON.parse(event.data);
+    if (m.type === "freshness") {refreshKey(m.key); return;}
     if (m.type === "state") {state = m.data; render(); return;}
     if (["applied","rejected","unconfirmed"].includes(m.type)) {
       outcomes.set(m.id,m.type);
@@ -59,7 +67,7 @@ function showOutcome(type) {
 }
 async function submit(path, body) {
   try {
-    const result = await api(path,body);
+    const result = await api(path,{...body,freshness:state.freshness});
     if (outcomes.has(result.id)) showOutcome(outcomes.get(result.id));
     else {pending.add(result.id); notice("Pending controller confirmation.");}
   } catch (e) {notice(e.message);}

@@ -76,13 +76,13 @@ send(sock, {"version":1,"type":"ticket","session":session,"ticket":1})
 import time
 for _ in range(30):
     state = api("/api/state")["state"]
-    if state["online"]:
+    if state["online"] and state.get("freshness"):
         break
     time.sleep(.1)
 if not state["online"]:
     raise RuntimeError("snapshot not received")
 print("Authenticated dashboard snapshot update passed")
-result = api("/api/command", {"channel":"plant","on":True,"revision":0}, csrf)
+result = api("/api/command", {"channel":"plant","on":True,"revision":0,"freshness":state["freshness"]}, csrf)
 command = receive(sock)
 if command["type"] != "command" or command["id"] != result["id"]:
     raise RuntimeError("command mismatch")
