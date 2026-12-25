@@ -84,7 +84,7 @@ See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](e
 | R02 | Partial. S3 Apple Home OFF then ON, followed by automatic override release at 17:00. | Run separate noon OFF and 20:00 ON cases through the following events on each interface, including same-state events. |
 | R03 | Partial. USB accepted the valid pair, rejected five invalid pairs, retained rev 1 through reset and rev 2 through power loss. | Power-cycle with the nondefault pair and repeat validation and shared persistence through the dashboard. |
 | R04 | S1 passed. Live edits immediately recalculated the automatic state. | The physical run did not repeat the exact 18:00 extension or edit under manual OFF. |
-| R05 | Partial. Both OFF before synchronization, then Plants ON inside the window. | S4 restart from both ON with override, pre-sync Room command and noon/night recovery. |
+| R05 | Partial. Earlier startup applied the active schedule after sync. [Single-reset evidence](evidence/2026-12-25-single-reset.log) now confirms recovery from both ON with override to both OFF and override clear, remaining OFF after sync outside the period. | Test pre-sync Room commands, blocked plant ON and both-ON restart inside the schedule. |
 | R06 | Partial. Three synchronized changes first appeared within 1 s on the PC. | Establish ±5 s against an independently verified reference and ±60 s after 24 h powered without synchronization. |
 | R07 | Open. S1 simulated two offline cycles and warning. | Verify powered 48 h Wi-Fi outage, 24 h warning, retry and recovery on the board. |
 | R08 | S1 passed for clock skips, repeats and both Stockholm clock changes. | No physical clock jumps were exercised. The specified stage is simulation. |
@@ -96,7 +96,7 @@ See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](e
 | R15, P02 | Open. Local Wi-Fi provisioning does not exercise dashboard security. | Verify owner access, tokens, certificates, secret handling, sessions, cross-site defenses and proxy-aware throttling. |
 | R16, R23–R25 | Open. No deployment in this run. | Verify TLS renewal, service lifecycle, Unix socket isolation, Cloudflare routing and origin restrictions, coexistence and rollback. |
 | R17 | Open. No backend snapshot test. | Restart offline, retain last-known data and reconcile without writes. |
-| R18 | Partial. USB upload, Wi-Fi restart, schedule persistence, confirmed pairing reset and re-pairing observed. | Test Wi-Fi replacement, VPS settings and token, reset cancellation, complete configuration retention and a routine update with existing pairing. Verify USB-only restrictions. |
+| R18 | Partial. USB upload, Wi-Fi restart, schedule persistence, confirmed pairing reset and re-pairing observed. Single-reset recovery retained schedule rev 4, automatically reconnected Wi-Fi and preserved paired mDNS status. | Test Wi-Fi replacement, VPS settings and token, reset cancellation, complete configuration retention and a routine update with existing pairing. Verify USB-only restrictions. |
 | R19 | S2 owner accepted under D-064. | No additional power-path checks required. Acceptance does not cover R20 or Q-023. |
 | R20 | Open. Dry-run resets and flashing supplied no electrical traces. | Capture both channels during startup, reset, brownout and flashing. Check coil release and unintended pulses. |
 | R21 | Open. All four commanded combinations observed. | Verify enclosure and outlet design, isolated loads and S5 commissioning. Actual loads blocked while mains safety remains unresolved. |

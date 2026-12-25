@@ -1,0 +1,14 @@
+2026-12-25T19:42:46.302+01:00 DRY RUN plant=1 room=1 override=1 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=151848
+2026-12-25T19:42:46.304+01:00 Single reset, original RTS sequence; no port close
+2026-12-25T19:42:46.476+01:00 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+2026-12-25T19:42:46.940+01:00 DRY RUN. Disconnect mains for USB service.
+2026-12-25T19:42:49.037+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163444
+2026-12-25T19:42:49.053+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163640
+2026-12-25T19:42:49.609+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163640
+2026-12-25T19:42:50.674+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=163632
+2026-12-25T19:42:51.771+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=162452
+2026-12-25T19:42:52.873+01:00 DRY RUN plant=0 room=0 override=0 time=waiting safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=0 heap=162452
+2026-12-25T19:42:53.973+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154048
+2026-12-25T19:42:55.074+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154188
+2026-12-25T19:42:56.185+01:00 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=4 bridge=1 wifi=1 heap=154284
+2026-12-25T19:42:56.187+01:00 PASS single reset, startup OFF, override clear, Wi-Fi and schedule retained
