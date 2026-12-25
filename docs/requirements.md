@@ -57,6 +57,12 @@ For every test record requirement ID, build and board revision, conditions, obse
 
 ## Shared VPS deployment
 
+Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](architecture.md#shared-vps-constraints-d-072) for D-072 through D-075. Record the following evidence during deployment.
+
+- **R16 and R25.** Verify a dedicated lighting site and certificate, DNS-01 with a separate zone-scoped token readable only by root, and the existing Certbot timer and reload hook. Limit the renewal dry run to the lighting certificate. Confirm existing certificates, shared Nginx maps and zone-wide Cloudflare settings are unchanged.
+- **R23.** Compare redacted service health, listeners, firewall policy, disk and memory before and after the change and rollback. Include PhotoPrism indexing peaks in the resource review. Preserve Docker workloads, NAS connectivity and the NAS guard. Avoid host restarts and package reinstalls.
+- **R24 and R15.** Confirm the VPN cannot reach a lighting TCP listener. Verify Go rejects unauthorized lighting operations even when requests arrive through the permitted socket.
+
 | ID | Decisions | Acceptance criterion | Stage |
 | --- | --- | --- | --- |
 | R23 | D-072 | Compare before deployment, after deployment and after rollback. Require zero new public ports, unchanged firewall rules and existing site configurations, and no new failures in existing web, VPN, database, NAS and guard checks. Record any pre-existing failures separately. Require a passing Nginx syntax check before each reload and a finite lighting log retention limit. | S3, S4 |

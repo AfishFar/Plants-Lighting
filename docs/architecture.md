@@ -60,6 +60,14 @@ Pin compatible HomeSpan and Arduino-ESP32 releases and Go dependencies. Record b
 
 The owner’s handoff reports Ubuntu 24.04.4 LTS, native Nginx 1.24 on ports 80 and 443, active UFW and an existing Certbot timer and reload hook. Treat these as a snapshot. Recheck before deployment.
 
+| Shared resource | Handoff snapshot and deployment considerations |
+| --- | --- |
+| Capacity | 2 vCPUs, 3.7 GiB RAM (1.7 GiB available), 2 GB swap and 38 GB disk (10 GB free). PhotoPrism indexing and thumbnail generation can reduce headroom. |
+| Firewall | UFW denies incoming and routed traffic by default and allows outgoing traffic. Existing public rules include TCP 22, 80 and 443 and UDP 51820 for IPv4 and IPv6. General web rules permit direct origin traffic. Enforce Cloudflare restrictions within the lighting site. Provider firewall status is unknown. |
+| Existing services | Preserve PhotoPrism on loopback 2342, Docker-internal MariaDB on 3306, the Python app on loopback 45173, X-UI/Xray listeners and dynamic VPN routes, and the WireGuard link to NAS storage. No lighting port reservation is needed. |
+| Host Nginx | Workers run as `www-data`. Use a separate site under `/etc/nginx/sites-available/` with a link in `sites-enabled/`. Preserve `conf.d/cloudflare-geo.conf` and `conf.d/proxy-connection-map.conf`. |
+| Certificate management | Check `certbot.timer` and `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh`. The handoff reports pre-existing expired VPN certificates. Record current status separately and leave unrelated certificates untouched. |
+
 - Keep the non-root Go systemd service and embedded dashboard. Use a dedicated service identity, private state and bounded logs. Check headroom during PhotoPrism indexing. The handoff reports 2 vCPUs, 1.7 GiB available RAM and 10 GB free disk.
 - Add only a dedicated lighting site in Nginx. Preserve default routing, existing virtual hosts and shared maps. Reuse `$proxy_connection` for WebSocket upgrades and `$from_cloudflare` after confirming it checks the actual peer IP against current Cloudflare ranges independently of forwarded headers. Test with `nginx -t` before graceful reload, including rollback. Avoid VPS restarts.
 - Do not reinstall Nginx, Docker, UFW or Certbot. Leave firewall rules, PhotoPrism, MariaDB, X-UI/Xray, WireGuard, NAS mounts and guard, and the existing Python app untouched. Leave unrelated certificates and renewals alone.
