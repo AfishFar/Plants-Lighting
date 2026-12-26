@@ -4,7 +4,7 @@
 
 namespace lighting {
 
-// Device-side checks for the future WSS adapter. Access only on the controller
+// Device-side checks for the WSS adapter. Access only on the controller
 // task. The transport must authenticate first and supply a unique session ID.
 struct WriteContext {
     uint64_t session;

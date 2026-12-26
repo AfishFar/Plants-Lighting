@@ -114,3 +114,7 @@ See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](e
 | P01 | Open. Serial receipt times alone cannot establish client latency. | Measure both clients for ten commands per channel under healthy connectivity. |
 | P03 | S1 stale, expired and failed saves simulated. | S4 interrupt a real save and verify recovery of one complete pair. |
 | P04 | Partial. [Delayed-NTP evidence](evidence/2026-12-25-pre-sync.log) shows Room ON/OFF accepted and two Plants ON requests rejected before sync. Plants ON/OFF accepted after sync. S1 exercised unavailable time. | Verify remote request rejection when age under 5 s cannot be established. Local clock checks passed on the instrumented board. |
+
+Latest WSS implementation and physical dry-run results are recorded in
+[ESP32 WSS verification](esp32-wss-verification.md). This supplements the older
+review matrix for R03, R09, R11–R15, R17–R18 and P03. Unverified checks remain open.

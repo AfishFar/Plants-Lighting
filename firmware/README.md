@@ -94,3 +94,25 @@ py flash.py
 ```
 
 Continue only after a successful compile. Select the ESP32 COM port. The script checks for a dry run and a 4 MiB device, backs up flash under Lighting/build/esp32.esp32.esp32 and writes the exported segments. Move the private backup outside the project before cleaning or rebuilding. Verify startup with the serial status command. The physical dry run used esptool with a separate backup and the exported segments. The interactive flash.py workflow itself remains untested.
+
+## Device WSS implementation
+
+The default dry-run build now includes a separate network task using WebSockets
+2.7.1 and ArduinoJson 7.4.2 with Arduino-ESP32 3.3.6 and HomeSpan 2.1.6.
+Install those exact library versions before building. Relay outputs remain disabled
+unless the explicit bench macro is enabled.
+
+Provision over USB with mains disconnected using
+`vps lighting.mintech64.pro <43-character base64url device token>`.
+The command does not echo the token. Configuration is stored atomically in NVS
+and takes effect after restart. The approved hostname is deliberately restricted.
+
+TLS uses the public GTS Root R4 certificate in Trust.h, verifies the hostname,
+and waits for synchronized time. A future Cloudflare chain change may require
+an updated trust store. The controller task alone issues tickets and validates
+commands through RemoteControl. The network task handles TLS, reconnect delays,
+pings, JSON messages and snapshot publication.
+
+The actual JSON codec can be tested on a host with tests/wire.cpp and
+tests/wire.py, using ArduinoJson 7.4.2 headers. This harness uses an in-memory
+store and no GPIO. It does not validate ESP32 networking, NVS or HomeKit.

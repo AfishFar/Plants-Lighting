@@ -1,4 +1,5 @@
 #include "Device.h"
+#include "Link.h"
 #include "RelayOutputs.h"
 #include <driver/gpio.h>
 #include "Controller.h"
@@ -94,6 +95,7 @@ void controlTask(void *) {
     }
     Controller controller(flash, outputs, saved, count, uptimeMs());
     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
+    RemoteControl remote(controller);
     State state = controller.state();
     xQueueOverwrite(snapshots, &state);
     while (true) {
@@ -108,6 +110,7 @@ void controlTask(void *) {
                 ? controller.edit(request.period)
                 : controller.command(request.channel, request.on);
         }
+        serviceLink(remote);
         state = controller.state();
         xQueueOverwrite(snapshots, &state);
         if (pending) xQueueOverwrite(replies, &applied);
@@ -209,11 +212,11 @@ bool setWifi(char *args) {
 
 void status(const State &s) {
     Serial.printf("%s plant=%d room=%d override=%d time=%s safe=%d watchdogs=%u reset=%d "
-                  "schedule=%02u:%02u %02u:%02u rev=%lu bridge=%d wifi=%d heap=%u\n",
+                  "schedule=%02u:%02u %02u:%02u rev=%lu bridge=%d wifi=%d heap=%u wss=%d minHeap=%u\n",
                   mode, s.plant.on, s.room.on, s.manual, !s.timeValid ? "waiting" : s.stale ? "stale" : "synced",
                   s.safe(), s.watchdogs, resetReason, s.schedule.start / 60, s.schedule.start % 60,
                   s.schedule.end / 60, s.schedule.end % 60, (unsigned long)s.schedule.revision,
-                  bridgeRunning, WiFi.isConnected(), ESP.getFreeHeap());
+                  bridgeRunning, WiFi.isConnected(), ESP.getFreeHeap(), linkOnline(), ESP.getMinFreeHeap());
 }
 
 void handleLine(char *line) {
@@ -230,6 +233,8 @@ void handleLine(char *line) {
         status(state);
     } else if (!strncmp(line, "schedule ", 9) && parsePeriod(line + 9, period)) {
         Serial.println(submit({Operation::Edit, {}, false, period}) ? "Saved" : "Rejected");
+    } else if (!strncmp(line, "vps ", 4)) {
+        Serial.println(configureLink(line + 4) ? "Saved. Restart to apply." : "Rejected");
     } else if (!strncmp(line, "wifi ", 5)) {
         Serial.println(setWifi(line + 5) ? "Saved. Restart to apply." : "Rejected");
     } else if (!strncmp(line, "code ", 5)) {
@@ -246,8 +251,11 @@ void handleLine(char *line) {
 }
 }  // namespace
 
+void copyState(State &state) { xQueuePeek(snapshots, &state, portMAX_DELAY); }
+
 void startDevice() {
     outputs.begin();  // OFF even if NVS or task startup fails.
+    initLink();
     Serial.begin(115200);
     Serial.printf("%s. Disconnect mains for USB service.\n", mode);
     homeSpan.setLogLevel(-1).setSerialInputDisable(true);
@@ -262,7 +270,7 @@ void startDevice() {
     if (xTaskCreate(controlTask, "lighting", 6144, nullptr, 3, nullptr) != pdPASS) abort();
     State state;
     if (xQueuePeek(snapshots, &state, pdMS_TO_TICKS(2000)) != pdTRUE) return;
-    if (provisioned()) startBridge();
+    if (provisioned()) { startBridge(); startLink(); }
     else Serial.println("Set Wi-Fi and unique HomeKit code over USB, then restart.");
 }
 
