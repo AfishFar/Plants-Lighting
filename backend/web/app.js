@@ -6,7 +6,7 @@
   let state = null, csrf = "", stream = null, streamLive = false, epoch = 0, stateVersion = 0;
   let grant = null, grantUntil = 0, expiry, retry, idleTimer, lastActivity = Date.now();
   let draftRevision = null, draftDirty = false;
-  const idleLimit = 30 * 60 * 1000;
+  const idleLimit = 10 * 60 * 1000;
   const clock = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Stockholm",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
   const stamp = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Stockholm",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
   const setText = (id, value) => {if (el(id).textContent !== value) el(id).textContent = value;};
@@ -148,7 +148,7 @@
     if(Date.now()-lastActivity<idleLimit) {idleTimer=setTimeout(expire,idleLimit-(Date.now()-lastActivity));return;}
     // Attempt logout without keeping the private dashboard visible during I/O.
     const request=api("/api/logout",{});
-    signOut("Signed out after 30 minutes of inactivity.");
+    signOut("Signed out after 10 minutes of inactivity.");
     request.catch(()=>{});
   }
   async function refreshState() {

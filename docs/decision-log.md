@@ -105,3 +105,7 @@ The user has an iPad and no Apple TV. The remote browser interface requires neit
 ## Approved baseline
 
 See [architecture](architecture.md) for approved design choices and unresolved hardware and deployment details. See [requirements](requirements.md) for test targets. Firmware, backend and dashboard implementation and physical dry-run evidence are recorded in dashboard-verification.md. Electrical commissioning remains open.
+
+## Session inactivity update
+
+D-077. The owner changed dashboard session inactivity expiry from 30 minutes to 10 minutes and deferred the timed test. Apply the limit in both the backend and browser. This supersedes P02's previous interval without changing its other criteria.

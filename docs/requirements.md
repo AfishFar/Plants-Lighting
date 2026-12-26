@@ -74,7 +74,7 @@ Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](ar
 | ID | Acceptance criterion | Stage |
 | --- | --- | --- |
 | P01 | Under healthy local Wi-Fi and VPS connectivity, each of ten commands per channel appears in Apple Home and the open dashboard within 2 s of ESP32 application. | S3 |
-| P02 | Through Cloudflare, verify two independent client addresses have separate failure counters and forged forwarding headers cannot reset a counter. Reject unauthenticated writes and forged cross-site requests. After five failed logins per source in 60 s throttle further attempts for 60 s. Invalidate sessions on logout, password reset and 30 min inactivity. | S1, S3 |
+| P02 | Through Cloudflare, verify two independent client addresses have separate failure counters and forged forwarding headers cannot reset a counter. Reject unauthenticated writes and forged cross-site requests. After five failed logins per source in 60 s throttle further attempts for 60 s. Invalidate sessions on logout, password reset and 10 min inactivity. | S1, S3 |
 | P03 | Reject stale schedule revisions and expired edits. Interrupt a save and verify that the recovered schedule is either the complete old pair or the complete new pair. | S1, S4 |
 | P04 | When time uncertainty prevents proving a request is under 5 s old, reject it. With an unavailable clock, block plant ON until synchronized. Verify local room commands still work outside safe mode. | S4 |
 
@@ -89,7 +89,8 @@ Evidence sources are [controller simulation](../firmware/README.md),
 [original-board dry run](esp32-dry-run-2026-12-25.md),
 [WSS and replacement board](esp32-wss-verification.md),
 [VPS deployment](vps-verification-2026-12-25.md) and
-[dashboard, HomeKit and fault tests](dashboard-verification.md).
+[dashboard, HomeKit and fault tests](dashboard-verification.md), and
+[security and provisioning tests](security-provisioning-verification.md).
 
 | ID | Verified evidence | Remaining checks |
 | --- | --- | --- |
@@ -107,10 +108,10 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R12 | Physical close/ignored-pong timeout, offline controls, reconnect/fresh state and zero replay passed. | Radio-level packet loss was not injected; server-boundary loss was used. |
 | R13 | Physical dropped confirmation produced Unconfirmed, state request and no retry. Browser ordering/late-reply tests passed. | Exact deadline has automated coverage; physical report includes an additional observation interval. |
 | R14 | Controller/codec and backend simulations cover freshness, revisions and late replies. | Physical delayed/superseded/same-state command injection across integrated path. |
-| R15 | Owner login, token authentication and security tests passed. | ESP32 invalid certificate/hostname, live token replacement/revocation and consolidated secret audit. |
+| R15 | Live password reset, device revocation/replacement, physical TLS hostname/trust rejection and scoped secret audit passed. | TLS expiry-specific injection and a broader secret audit beyond the identified files were not performed. |
 | R16 | HTTPS/WSS, renewal dry run, non-root native service, crash restart and rollback passed. | Actual log rotation and observed boot start. |
 | R17 | Simulated snapshot restart and physical reconnect/reconciliation passed. | Consolidated offline restart evidence for every retained field on current board. |
-| R18 | Replacement USB provisioning and pairing passed. Original board had update/persistence evidence. | Replacement routine update retention, Wi-Fi/token replacement, reset cancellation and complete reset-isolation checks. |
+| R18 | Replacement USB token/Wi-Fi replacement, reset cancellation/isolation and application-update retention passed. Owner confirmed pairing survived restoration. | Association to a second functioning Wi-Fi access point and a different approved VPS endpoint were not exercised. |
 | R19 | Owner accepted supply arrangement under D-064. | No further power-path check required by baseline. Replacement suitability is not independently measured. |
 | R20 | Dry-run reset observations only. | Electrical startup/reset/brownout/flashing traces and coil release. |
 | R21 | Software combinations and design scope documented. | Enclosure/outlets, isolated loads and supervised commissioning. |
@@ -119,7 +120,7 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R24 | Unix-only listener, restricted socket and unrelated-user denial passed. | No outstanding isolation check in recorded deployment scenarios. |
 | R25 | Proxied DNS, authenticated browser/WSS and direct-origin denial passed. | Effective Full (strict) setting verification. |
 | P01 | Ten commands/channel dashboard 167–538 ms; owner observed HomeKit within about 2 s. | Instrumented device-application-to-client timing. Partial. |
-| P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation and full idle interval. |
+| P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation passed. The owner changed inactivity expiry to 10 minutes under D-077 and deferred its timed verification. |
 | P03 | Invalid/stale edits and simulated atomic-save failures passed. | Interrupt real NVS save and recover complete old/new pair. |
 | P04 | Original-board pre-sync blocking, local room control and host freshness tests passed. | Physical remote uncertain-age rejection on replacement board. |
 

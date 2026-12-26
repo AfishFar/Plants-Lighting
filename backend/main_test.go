@@ -88,7 +88,7 @@ func TestSecurity(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 	cookie, _ = loginTest(t, s, pass, "2.2.2.2")
-	s.auth.now = func() time.Time { return time.Now().Add(31 * time.Minute) }
+	s.auth.now = func() time.Time { return time.Now().Add(11 * time.Minute) }
 	if w := request(s, "GET", "/api/state", "", "2.2.2.2", "", "", cookie); w.Code != 401 {
 		t.Fatal(w.Code)
 	}

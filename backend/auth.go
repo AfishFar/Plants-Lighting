@@ -168,7 +168,7 @@ func (a *auth) lookup(r *http.Request, touch bool) (session, bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	s, ok := a.sessions[cookie.Value]
-	if !ok || a.now().Sub(s.touched) >= 30*time.Minute || s.credential != fingerprint(c) {
+	if !ok || a.now().Sub(s.touched) >= 10*time.Minute || s.credential != fingerprint(c) {
 		delete(a.sessions, cookie.Value)
 		return session{}, false
 	}
@@ -194,7 +194,7 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request, password string) {
 		}
 	}
 	for k, s := range a.sessions {
-		if now.Sub(s.touched) >= 30*time.Minute {
+		if now.Sub(s.touched) >= 10*time.Minute {
 			delete(a.sessions, k)
 		}
 	}
