@@ -1,5 +1,10 @@
 # Dashboard verification
 
+This report retains chronological observations. For consolidated current status,
+use the [current requirements matrix](requirements.md#current-verification-matrix).
+Later entries supersede earlier blockers and describe the replacement board.
+
+
 The responsive dashboard was developed and deployed with a previous executable
 retained under /root/dashboard-release/previous. Go tests passed. Browser tests
 exercise confirmation ordering, five-second unconfirmed handling without retry,

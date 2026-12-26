@@ -62,3 +62,5 @@ this suite. Running it can replace a connected controller and overwrite state.
 
 These are simulated backend checks. They do not measure hardware timing,
 exercise firmware storage or verify production browser and proxy behavior.
+
+Replies include currentRevision for the affected output or schedule, captured on the controller task after the decision. Zero is valid. The backend forwards this value. Omitted values from older firmware remain null for compatibility.

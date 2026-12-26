@@ -1,5 +1,10 @@
 # ESP32 WSS verification
 
+This report retains chronological observations. For consolidated current status,
+use the [current requirements matrix](requirements.md#current-verification-matrix).
+Later entries supersede earlier blockers and describe the replacement board.
+
+
 The physical ESP32 on COM8 was flashed with the dry-run application only, after
 owner confirmation of mains isolation and a complete private 4 MiB backup.
 Relay outputs remain disabled. No relay or lamp operation was tested.

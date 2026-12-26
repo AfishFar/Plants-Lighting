@@ -104,4 +104,4 @@ The user has an iPad and no Apple TV. The remote browser interface requires neit
 
 ## Approved baseline
 
-See [architecture](architecture.md) for approved design choices and unresolved hardware and deployment details. See [requirements](requirements.md) for test targets. Implementation has not begun.
+See [architecture](architecture.md) for approved design choices and unresolved hardware and deployment details. See [requirements](requirements.md) for test targets. Firmware, backend and dashboard implementation and physical dry-run evidence are recorded in dashboard-verification.md. Electrical commissioning remains open.

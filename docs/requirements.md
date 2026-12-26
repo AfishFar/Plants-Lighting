@@ -59,7 +59,7 @@ For every test record requirement ID, build and board revision, conditions, obse
 
 Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](architecture.md#shared-vps-constraints-d-072) for D-072 through D-075. Record the following evidence during deployment.
 
-- **R16 and R25.** Verify a dedicated lighting site and certificate, DNS-01 with a separate zone-scoped token readable only by root, and the existing Certbot timer and reload hook. Limit the renewal dry run to the lighting certificate. Confirm existing certificates, shared Nginx maps and zone-wide Cloudflare settings are unchanged.
+- **R16 and R25.** Verify a dedicated lighting site and certificate, HTTP-01 webroot renewal under D-076, and the existing Certbot timer and reload hook. Limit the renewal dry run to the lighting certificate. Confirm existing certificates, shared Nginx maps and zone-wide Cloudflare settings are unchanged.
 - **R23.** Compare redacted service health, listeners, firewall policy, disk and memory before and after the change and rollback. Include PhotoPrism indexing peaks in the resource review. Preserve Docker workloads, NAS connectivity and the NAS guard. Avoid host restarts and package reinstalls.
 - **R24 and R15.** Confirm the VPN cannot reach a lighting TCP listener. Verify Go rejects unauthorized lighting operations even when requests arrive through the permitted socket.
 
@@ -78,43 +78,50 @@ Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](ar
 | P03 | Reject stale schedule revisions and expired edits. Interrupt a save and verify that the recovered schedule is either the complete old pair or the complete new pair. | S1, S4 |
 | P04 | When time uncertainty prevents proving a request is under 5 s old, reject it. With an unavailable clock, block plant ON until synchronized. Verify local room commands still work outside safe mode. | S4 |
 
-## Baseline 0.2 review matrix
+## Current verification matrix
 
-Updated 25 December 2026. The criteria, decisions and required stages above remain unchanged. P01–P04 retain approval under D-061. **Partial** means a subset was observed on the physical ESP32 with relay outputs disabled. **Open** means the required physical or integration evidence is still missing, even where simulation passed.
+This matrix consolidates the latest reports and supersedes the earlier
+pre-deployment matrix. Criteria and R/P IDs above are unchanged. Physical
+observations used the dry-run output driver. Tests on the original board do
+not automatically establish replacement-board behavior.
 
-The subsequent [VPS verification](vps-verification-2026-12-25.md) records
-backend deployment and simulated device results for R15–R17, R23–R25 and P02.
-The physical and live-browser checks listed there remain open.
+Evidence sources are [controller simulation](../firmware/README.md),
+[original-board dry run](esp32-dry-run-2026-12-25.md),
+[WSS and replacement board](esp32-wss-verification.md),
+[VPS deployment](vps-verification-2026-12-25.md) and
+[dashboard, HomeKit and fault tests](dashboard-verification.md).
 
-See the [physical test report](esp32-dry-run-2026-12-25.md), [serial evidence](evidence/2026-12-25-serial.csv), [simulation results](../firmware/README.md#verification-against-baseline-02) and [architecture](architecture.md). The [controller](../firmware/Lighting/Controller.cpp) owns the schedule and override. The [device layer](../firmware/Lighting/Device.cpp) handles USB, network time and Apple Home. The [remote command interface](../firmware/Lighting/RemoteControl.h) has no live WSS transport.
-
-| ID | Status and evidence | Remaining acceptance checks |
+| ID | Verified evidence | Remaining checks |
 | --- | --- | --- |
-| R01 | Partial. S1 winter and summer logic passed. Dry run observed temporary ON/OFF and default winter OFF with Room unchanged, plus ON/OFF during a short WAN outage. | Observe default 07:00 ON, summer boundaries and S5 load response. |
-| R02 | Partial. S3 Apple Home OFF then ON, followed by automatic override release at 17:00. Offline HomeKit commands and override release at a temporary scheduled start also passed. | Run separate noon OFF and 20:00 ON cases through the following events on each interface, including same-state events. |
-| R03 | Partial. USB accepted the valid pair, rejected five invalid pairs, retained rev 1 through reset and rev 2 through power loss. [Nondefault power-cycle evidence](evidence/2026-12-25-nondefault-power-cycle.log) confirms 07:01–17:02 rev 9 survived 17.5 s USB absence. Original pair restored and read twice at rev 10. | Repeat validation and shared persistence through the dashboard. |
-| R04 | S1 passed. Live edits immediately recalculated the automatic state. | The physical run did not repeat the exact 18:00 extension or edit under manual OFF. |
-| R05 | Functional dry-run cases passed. [Active-period restart](evidence/2026-12-25-active-restart.log) confirmed both ON with override, both OFF while waiting, then Plants ON automatically and Room OFF after sync. Earlier outside-period restart and pre-sync Room/Plants command checks also passed. | Literal noon/night repetitions were not run. Active/inactive periods were exercised with temporary and default schedules. Electrical startup traces remain separate under R20. |
-| R06 | Partial. Three synchronized changes and two short-outage boundaries first appeared within 1 s on the PC. | Establish ±5 s against an independently verified reference and ±60 s after 24 h powered without synchronization. |
-| R07 | Partial. S1 simulated two offline cycles and warning. [Short WAN outage](evidence/2026-12-25-offline-home.log) retained local control and one scheduled ON/OFF cycle while Wi-Fi stayed connected. | Verify powered 48 h Wi-Fi outage, 24 h warning, retry and recovery on the board. |
-| R08 | S1 passed for clock skips, repeats and both Stockholm clock changes. | No physical clock jumps were exercised. The specified stage is simulation. |
-| R09 | Open. Sampled watchdog count stayed zero. | Inject a controller stall, measure reset time and cause, check recovery and separate 60 s Wi-Fi and VPS outages. |
-| R10 | Open. S4 state logic simulated. | Induce repeated watchdog resets, verify inhibition, fault report and restart of the 300 s recovery timer. |
-| R11 | Partial. S3 local pairing and four independent commands passed without WSS, including [control after original firmware restoration](evidence/2026-12-25-restored-home.log) using the existing pairing. Four independent commands also passed during the observed WAN outage. | Test concurrent WSS, controlled VPS disconnection and Siri general lighting behavior. |
-| R12, R13 | Open. No live web transport. | Exercise ping timeout, disconnect, authenticated resync, no replay, matching confirmations and 5 s unconfirmed handling. |
-| R14 | S1 controller checks passed. | S4 delayed, superseded and expired requests and late confirmations across the integrated path. |
-| R15, P02 | Open. Local Wi-Fi provisioning does not exercise dashboard security. | Verify owner access, tokens, certificates, secret handling, sessions, cross-site defenses and proxy-aware throttling. |
-| R16, R23–R25 | Open. No deployment in this run. | Verify TLS renewal, service lifecycle, Unix socket isolation, Cloudflare routing and origin restrictions, coexistence and rollback. |
-| R17 | Open. No backend snapshot test. | Restart offline, retain last-known data and reconcile without writes. |
-| R18 | Partial. USB upload, Wi-Fi restart, schedule persistence, confirmed pairing reset and re-pairing observed. Single-reset recovery retained schedule rev 4, automatically reconnected Wi-Fi and preserved paired mDNS status. Temporary application upload and original-slot restoration retained Wi-Fi, paired status and schedule rev 4, with flash hashes verified. Post-restoration Apple Home control passed for both channels using the existing pairing, with Wi-Fi and schedule unchanged. Offline schedule test restored rev 8. Subsequent full power cycle retained nondefault pair rev 9, then restored 07:00–17:00 at rev 10. Active-period restart retained temporary rev 11, then restored the original pair at rev 12. | Test Wi-Fi replacement, VPS settings and token, reset cancellation and complete configuration retention. Verify USB-only restrictions. |
-| R19 | S2 owner accepted under D-064. | No additional power-path checks required. Acceptance does not cover R20 or Q-023. |
-| R20 | Open. Dry-run resets and flashing supplied no electrical traces. | Capture both channels during startup, reset, brownout and flashing. Check coil release and unintended pulses. |
-| R21 | Open. All four commanded combinations observed. | Verify enclosure and outlet design, isolated loads and S5 commissioning. Actual loads blocked while mains safety remains unresolved. |
-| R22 | Open. S1 pin mapping simulated. | Resolve Q-023, then verify GPIO 25/26, IN1/IN2 and coil isolation with mains disconnected. |
-| P01 | Open. Serial receipt times alone cannot establish client latency. | Measure both clients for ten commands per channel under healthy connectivity. |
-| P03 | S1 stale, expired and failed saves simulated. | S4 interrupt a real save and verify recovery of one complete pair. |
-| P04 | Partial. [Delayed-NTP evidence](evidence/2026-12-25-pre-sync.log) shows Room ON/OFF accepted and two Plants ON requests rejected before sync. Plants ON/OFF accepted after sync. S1 exercised unavailable time. | Verify remote request rejection when age under 5 s cannot be established. Local clock checks passed on the instrumented board. |
+| R01 | Winter/summer simulation and physical temporary boundaries passed. | Exact default boundaries, summer observation and S5 load response. |
+| R02 | Override simulation and physical HomeKit transitions passed. | Exact noon OFF and 20:00 ON cases through both interfaces and following events. |
+| R03 | USB validation/power-cycle evidence, browser validation and physical dashboard saves passed. | Complete invalid cases and nondefault dashboard power-cycle readback on replacement board. |
+| R04 | Required S1 extension/override logic passed. | Exact physical scenario is supplemental evidence, not an outstanding S1 criterion. |
+| R05 | Simulation and original-board pre-sync/active restart checks passed. | Literal noon/night cases and replacement-board repetitions. Electrical traces remain R20. |
+| R06 | Boundary simulation and short physical observations passed. | Independent reference and physical 24-hour drift measurement. |
+| R07 | 48-hour simulation and short physical outage passed. | Powered 48-hour Wi-Fi outage, warning, retry and recovery. |
+| R08 | Required S1 skips, repeats and Stockholm seasonal changes passed. | No additional physical stage required by this criterion. |
+| R09 | Healthy connected/outage status showed zero resets. | Deliberate stall, measured reset/cause/recovery and timed separate Wi-Fi/VPS outages. |
+| R10 | S4 state logic simulated; safe-mode blocking observed on original board. | Controlled three-reset sequence, fault report, fourth reset and full recovery timing. |
+| R11 | Replacement pairing, concurrent WSS, local control during backend outage and owner-observed Siri behavior passed. | No outstanding check from the observed scenarios. |
+| R12 | Physical close/ignored-pong timeout, offline controls, reconnect/fresh state and zero replay passed. | Radio-level packet loss was not injected; server-boundary loss was used. |
+| R13 | Physical dropped confirmation produced Unconfirmed, state request and no retry. Browser ordering/late-reply tests passed. | Exact deadline has automated coverage; physical report includes an additional observation interval. |
+| R14 | Controller/codec and backend simulations cover freshness, revisions and late replies. | Physical delayed/superseded/same-state command injection across integrated path. |
+| R15 | Owner login, token authentication and security tests passed. | ESP32 invalid certificate/hostname, live token replacement/revocation and consolidated secret audit. |
+| R16 | HTTPS/WSS, renewal dry run, non-root native service, crash restart and rollback passed. | Actual log rotation and observed boot start. |
+| R17 | Simulated snapshot restart and physical reconnect/reconciliation passed. | Consolidated offline restart evidence for every retained field on current board. |
+| R18 | Replacement USB provisioning and pairing passed. Original board had update/persistence evidence. | Replacement routine update retention, Wi-Fi/token replacement, reset cancellation and complete reset-isolation checks. |
+| R19 | Owner accepted supply arrangement under D-064. | No further power-path check required by baseline. Replacement suitability is not independently measured. |
+| R20 | Dry-run reset observations only. | Electrical startup/reset/brownout/flashing traces and coil release. |
+| R21 | Software combinations and design scope documented. | Enclosure/outlets, isolated loads and supervised commissioning. |
+| R22 | GPIO mapping simulated. | Resolve Q-023 and measure GPIO/input/coil isolation with mains disconnected. |
+| R23 | Deployment comparisons, unchanged firewall/sites and shared-service checks passed. | Consolidated rollback comparison, VPN traffic, NAS/guard evidence and indexing resource peaks. |
+| R24 | Unix-only listener, restricted socket and unrelated-user denial passed. | No outstanding isolation check in recorded deployment scenarios. |
+| R25 | Proxied DNS, authenticated browser/WSS and direct-origin denial passed. | Effective Full (strict) setting verification. |
+| P01 | Ten commands/channel dashboard 167–538 ms; owner observed HomeKit within about 2 s. | Instrumented device-application-to-client timing. Partial. |
+| P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation and full idle interval. |
+| P03 | Invalid/stale edits and simulated atomic-save failures passed. | Interrupt real NVS save and recover complete old/new pair. |
+| P04 | Original-board pre-sync blocking, local room control and host freshness tests passed. | Physical remote uncertain-age rejection on replacement board. |
 
-Latest WSS implementation and physical dry-run results are recorded in
-[ESP32 WSS verification](esp32-wss-verification.md). This supplements the older
-review matrix for R03, R09, R11–R15, R17–R18 and P03. Unverified checks remain open.
+The current-revision reply correction is tested separately in
+[protocol revision verification](protocol-revision-verification.md). The updated backend and dry-run firmware were subsequently deployed and all six physical reply assertions passed.

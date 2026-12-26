@@ -29,6 +29,7 @@ struct Fixture : Outputs, Store, Protocol {
                 result.decision = remote.edit(w.context, w.period, ms, time(nullptr));
                 break;
         }
+        result.revision = w.action == Action::Edit ? remote.scheduleRevision() : remote.revision(w.channel);
         return result;
     }
 };

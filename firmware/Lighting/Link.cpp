@@ -72,6 +72,9 @@ void serviceLink(RemoteControl &remote) {
             r.decision = remote.edit(w.context, w.period, nowMs(), time(nullptr));
             break;
     }
+    // Capture on the controller task after applying/rejecting the request.
+    // A queued snapshot can lag this decision.
+    r.revision = w.action == Action::Edit ? remote.scheduleRevision() : remote.revision(w.channel);
     xQueueOverwrite(outgoing, &r);
 }
 namespace {

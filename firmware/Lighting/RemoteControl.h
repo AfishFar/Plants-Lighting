@@ -18,6 +18,11 @@ class RemoteControl {
 public:
     explicit RemoteControl(Controller &controller) : controller_(controller) {}
 
+    uint32_t revision(Channel channel) const {
+        return channel == Channel::Plant ? controller_.state().plant.revision : controller_.state().room.revision;
+    }
+    uint32_t scheduleRevision() const { return controller_.state().schedule.revision; }
+
     // Use zero on disconnect. Start a new session only after snapshot exchange.
     void reset(uint64_t session) {
         session_ = session;

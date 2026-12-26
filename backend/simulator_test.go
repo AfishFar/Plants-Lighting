@@ -54,8 +54,9 @@ func (r *rig) start() {
 }
 
 type event struct {
-	Type, Key, ID string
-	Data          struct {
+	Type, Key, ID   string
+	CurrentRevision *uint32
+	Data            struct {
 		Online    bool
 		Snapshot  *Snapshot
 		Freshness string
@@ -202,8 +203,10 @@ func (a *esp) confirm(r *rig, m Message, id, want string) {
 	if m.ID != id || a.apply(m) != want {
 		a.t.Fatal("unexpected device decision or ID")
 	}
-	a.send(Message{Type: want, ID: id})
-	if r.next(want).ID != id {
+	revision := uint32(0)
+	a.send(Message{Type: want, ID: id, CurrentRevision: &revision})
+	ev := r.next(want)
+	if ev.ID != id || ev.CurrentRevision == nil || *ev.CurrentRevision != 0 {
 		a.t.Fatal("wrong confirmation")
 	}
 	a.read("state_request")

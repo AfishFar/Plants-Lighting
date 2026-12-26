@@ -35,6 +35,7 @@ type Message struct {
 	Snapshot         *Snapshot `json:"snapshot,omitempty"`
 	ExpectedRevision uint64    `json:"expectedRevision"`
 	Reason           string    `json:"reason,omitempty"`
+	CurrentRevision  *uint32   `json:"currentRevision,omitempty"`
 }
 type grant struct {
 	key    string
@@ -360,7 +361,9 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 	conn.SetReadLimit(16384)
 	conn.SetReadDeadline(time.Now().Add(15 * time.Second))
 	conn.SetPongHandler(func(string) error {
-		if ignorePong() { return nil }
+		if ignorePong() {
+			return nil
+		}
 		return conn.SetReadDeadline(time.Now().Add(15 * time.Second))
 	})
 	done := make(chan struct{})
@@ -421,14 +424,17 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 			d.ready = true
 			s.publishLocked()
 		case "applied", "rejected":
-			if m.Type == "applied" && discardApplied() { s.mu.Unlock(); continue }
+			if m.Type == "applied" && discardApplied() {
+				s.mu.Unlock()
+				continue
+			}
 			if sent, ok := s.pending[m.ID]; ok {
 				delete(s.pending, m.ID)
 				if time.Since(sent) >= 5*time.Second {
 					m.Type = "unconfirmed"
 					m.Reason = ""
 				}
-				s.broadcastLocked(map[string]any{"type": m.Type, "id": m.ID, "reason": m.Reason})
+				s.broadcastLocked(map[string]any{"type": m.Type, "id": m.ID, "reason": m.Reason, "currentRevision": m.CurrentRevision})
 				_ = d.send(Message{Version: 1, Type: "state_request", Session: id})
 			}
 		default:

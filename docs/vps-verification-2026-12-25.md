@@ -1,5 +1,10 @@
 # VPS verification · 25 December 2026
 
+This report retains chronological observations. For consolidated current status,
+use the [current requirements matrix](requirements.md#current-verification-matrix).
+Later entries supersede earlier blockers and describe the replacement board.
+
+
 The native service and lighting-only Nginx site are deployed. Tests used a
 simulated device. The ESP32 has no live WSS transport yet. No physical output
 was operated.

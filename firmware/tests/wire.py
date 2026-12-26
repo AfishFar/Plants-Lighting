@@ -31,11 +31,13 @@ assert [e["type"] for e in events] == [
 assert all(e["session"] == session and e["version"] == 1 for e in events)
 assert events[1]["ticket"] == 1
 assert events[2]["id"] == request
+assert [events[i]["currentRevision"] for i in [2, 4, 5, 7]] == [1, 1, 1, 1]
 assert events[3]["snapshot"]["room"]["on"] is True
 assert events[3]["snapshot"]["room"]["changedAt"].endswith("Z")
 assert events[4]["reason"] == events[7]["reason"] == "conflict"
 assert events[6]["snapshot"]["schedule"] == {"start": "07:01", "end": "17:02", "revision": 1}
 assert run(start + ["issue"] * 5 + [command])[-1]["reason"] == "expired"
+assert run(start + ["issue"] * 5 + [command])[-1]["currentRevision"] == 0
 for lines in ([command], [hello, command], start + [frame("command", channel="room", **write)],
               start + [frame("command", channel="other", on=True, **write)],
               start + [frame("schedule", schedule={"start": "19:00", "end": "07:00"}, **write)],

@@ -15,6 +15,7 @@ struct Work {
 struct Result {
     Decision decision = Decision::Offline;
     uint64_t ticket = 0;
+    uint32_t revision = 0;
 };
 
 struct Protocol {
@@ -112,9 +113,11 @@ struct Protocol {
             snprintf(pair, sizeof(pair), "%s %s", start, end);
             if (!parsePeriod(pair, w.period)) return false;
         } else return false;
-        const auto decision = execute(w).decision;
+        const auto result = execute(w);
+        const auto decision = result.decision;
         JsonDocument reply;
         reply["id"] = request;
+        reply["currentRevision"] = result.revision;
         constexpr const char *reasons[] = {"applied","offline","expired","conflict","blocked","invalid","storage"};
         reply["reason"] = reasons[static_cast<unsigned>(decision)];
         return transmit(reply, decision == Decision::Applied ? "applied" : "rejected");
