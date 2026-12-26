@@ -49,3 +49,28 @@ are OFF/OFF. R11 concurrent WSS interaction passed for this run. P01 remains
 open because ten commands per channel and device-to-client timing were not
 measured. Siri general-lights behavior and controlled VPS-disconnection HomeKit
 testing were not exercised in this run.
+
+The subsequent physical integration run completed ten dashboard commands per
+channel with Apple Home open. Browser submission-to-confirmed-state elapsed
+times were Plants 201–538 ms (median 239.5 ms) and Room 167–330 ms (median
+256 ms). The owner observed every Apple Home change within approximately
+two seconds. P01 has supporting evidence, but remains partially verified because
+device application timestamps and Apple Home receipt timestamps were not
+instrumented on a shared timebase.
+
+A controlled lighting-backend outage preserved HomeKit operation. Serial
+observed all four combinations with wss=0, bridge=1, wifi=1, safe=0 and
+watchdogs=0. The owner confirmed normal response. After backend restoration,
+the ESP32 automatically reconnected following its bounded retry delay, and
+dashboard channel commands and schedule edits passed again. Schedule was
+restored to 07:00–17:00 and both channels OFF. Other checked shared services
+remained active. Relay outputs remained disabled throughout.
+
+R11 local HomeKit during VPS disconnection passed. R12 closure and automatic
+resynchronization passed. Missing-pong and lost-confirmation fault injection
+remain covered by simulation rather than this physical run. Siri results are
+recorded separately when available.
+
+The owner confirmed Siri's general lights command operated Room while Plants
+remained OFF, then completed the general lights OFF command. This closes the
+observational Siri check for R11 on the current Apple Home setup.
