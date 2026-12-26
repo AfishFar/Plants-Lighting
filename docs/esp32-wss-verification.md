@@ -28,3 +28,13 @@ The final physical status was DRY RUN, plant=1, room=0, override=0,
 time=synced, safe=0, watchdogs=0, schedule=07:00–17:00 rev=14,
 bridge=1, wifi=1 and wss=1. ON describes the controller command only.
 The firmware remains installed for further dry-run development.
+
+Replacement-board installation passed after the owner changed boards and USB
+port. COM8 identified an ESP32-D0WDQ6-V3 revision 3.0 with 4 MiB flash.
+A complete private backup preceded replacing its preloaded AT firmware layout
+with the project layout. The current source compiled using the pinned toolchain,
+and esptool verified the flashed 4 MiB merged image hash. Three serial status
+reads reported DRY RUN, both channels OFF, safe=0, watchdogs=0, schedule
+07:00–17:00 rev=0, bridge=0, wifi=0 and wss=0. This fresh board still requires
+Wi-Fi, unique HomeKit code and device-token provisioning. Relay outputs remained
+disabled. Prior physical WSS results describe the original board, not this one.

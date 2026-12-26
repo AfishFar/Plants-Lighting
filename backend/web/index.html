@@ -1,14 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plant lighting</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js?v=1a5b5b1"></script></head>
-<body><main>
-<h1>Plant lighting</h1>
-<form id="login"><label>Owner password <input id="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
-<section id="dashboard" hidden>
-<p id="connection" role="status"></p><button id="logout">Sign out</button>
-<section><h2>Plants</h2><p id="plant"></p><button data-channel="plant" data-on="true">On</button> <button data-channel="plant" data-on="false">Off</button></section>
-<section><h2>Room</h2><p id="room"></p><button data-channel="room" data-on="true">On</button> <button data-channel="room" data-on="false">Off</button></section>
-<section><h2>Daily plant schedule</h2><form id="schedule"><label>On <input id="start" type="time" required></label><label>Off <input id="end" type="time" required></label><button>Save schedule</button></form><p id="health"></p></section>
-</section>
-<p id="notice" role="status" aria-live="polite"></p>
-<p>States describe controller commands. Lamp operation is unmeasured.</p>
-</main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143e43"><title>Plant lighting · At home</title>
+
+  <link rel="stylesheet" href="/style.css?v=dashboard-1"><script defer src="/app.js?v=dashboard-1"></script>
+</head>
+<body><div class="shell">
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Plant lighting home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V15M16 21C4 22 3 12 4 5c9 0 15 5 12 16ZM16 15C15 6 22 3 29 3c1 8-4 14-13 12Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Plant lighting<span class="brand-sub">AT HOME</span></span>
+    </a>
+    <div class="account"><span class="timezone">Europe / Stockholm</span><button id="logout" class="quiet" hidden>Sign out</button></div>
+  </header>
+  <main>
+    <section id="signin" class="signin" aria-labelledby="signin-title">
+      <div class="welcome"><p class="eyebrow">YOUR DAILY LIGHT</p>
+        <h1 id="signin-title">A place for<br>everything to grow.</h1>
+        <p>Manage your plant schedule and room lighting from one place.</p>
+        <svg class="botanical" viewBox="0 0 340 190" role="img" aria-label="A growing plant beside a rising sun">
+          <circle cx="251" cy="71" r="52" fill="#f4bc8e"/><path d="M0 164h340" stroke="#90a6a8"/>
+          <path d="M130 163V50" stroke="#143e43" stroke-width="3"/>
+          <path d="M130 125C72 128 65 88 71 59c45 0 66 27 59 66Z" fill="#d7ed9f" stroke="#143e43" stroke-width="2"/>
+          <path d="M130 87c-8-45 19-69 58-73 7 39-12 73-58 73Z" fill="#d7ed9f" stroke="#143e43" stroke-width="2"/>
+          <path d="m130 125-40-45m40 8 39-50" stroke="#143e43" stroke-width="2"/>
+        </svg>
+      </div>
+      <form id="login" class="login-panel">
+        <p class="eyebrow">OWNER ACCESS</p><h2>Welcome home.</h2><p>Sign in to view and control your lights.</p>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" maxlength="1024" required aria-describedby="login-message">
+        <button id="signin-button" class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p id="login-message" class="message" role="status" aria-live="polite"></p>
+        <p class="login-note">Your daily schedule keeps running on the controller when this dashboard is closed.</p>
+      </form>
+    </section>
+    <section id="dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="page-heading"><div><p class="eyebrow">LIGHTING AT HOME</p><h1 id="dashboard-title">A daily rhythm.</h1></div>
+        <div class="connection-group"><span id="connection" class="connection" role="status">Connecting</span><span id="contact">Waiting for controller state</span></div>
+      </div>
+      <div id="warning" class="warning" role="status" hidden></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div class="channels">
+        <article class="channel plant-card" aria-labelledby="plant-title">
+          <div class="card-top"><span class="eyebrow">SCHEDULED LIGHT</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V17M16 22C4 22 4 10 5 5c9 0 14 7 11 17ZM16 17C15 7 22 3 28 3c2 9-4 16-12 14Z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></div>
+          <h2 id="plant-title">Plants</h2><div class="output-row"><strong id="plant-state" class="output">Unknown</strong><span id="plant-mode" class="mode">Waiting for state</span></div>
+          <p id="plant-changed" class="changed">Last change unknown</p>
+          <div class="controls" role="group" aria-label="Plant lighting"><button type="button" data-channel="plant" data-on="true" disabled>Turn on</button><button type="button" data-channel="plant" data-on="false" disabled>Turn off</button></div>
+          <p id="plant-result" class="result" role="status" aria-live="polite">Waiting for controller state.</p>
+          <p class="card-note">Manual control holds until the next schedule event.</p>
+        </article>
+        <article class="channel room-card" aria-labelledby="room-title">
+          <div class="card-top"><span class="eyebrow">MANUAL LIGHT</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m9 4-5 16h24L23 4ZM16 20v8m-7 0h14" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></div>
+          <h2 id="room-title">Room</h2><div class="output-row"><strong id="room-state" class="output">Unknown</strong><span class="mode">Manual control</span></div>
+          <p id="room-changed" class="changed">Last change unknown</p>
+          <div class="controls" role="group" aria-label="Room lighting"><button type="button" data-channel="room" data-on="true" disabled>Turn on</button><button type="button" data-channel="room" data-on="false" disabled>Turn off</button></div>
+          <p id="room-result" class="result" role="status" aria-live="polite">Waiting for controller state.</p>
+          <p class="card-note">Independent of the plant schedule.</p>
+        </article>
+      </div>
+      <section class="schedule-panel" aria-labelledby="schedule-title">
+        <div class="schedule-heading"><div><p class="eyebrow">EVERY DAY · STOCKHOLM TIME</p><h2 id="schedule-title">Time to grow.</h2></div><div class="next"><span>Next scheduled event</span><strong id="next-event">Waiting for state</strong></div></div>
+        <div class="timeline-wrap">
+          <svg id="timeline" viewBox="0 0 960 82" role="img" aria-labelledby="timeline-title">
+            <title id="timeline-title">Daily plant lighting schedule</title>
+            <rect x="12" y="12" width="936" height="24" rx="12" fill="#e1e9fa"/><rect id="lit-period" x="12" y="12" width="0" height="24" rx="12" fill="#9abb52"/>
+            <g stroke="#fff" stroke-width="1" opacity=".8"><path d="M246 12v24M480 12v24M714 12v24"/></g>
+            <g id="now-marker" hidden><path d="M0 6v36" stroke="#143e43" stroke-width="3"/><circle cy="6" r="4" fill="#143e43"/></g>
+            <g fill="#4a666a" font-size="13" font-family="Consolas,monospace"><text x="12" y="67">00</text><text x="246" y="67" text-anchor="middle">06</text><text x="480" y="67" text-anchor="middle">12</text><text x="714" y="67" text-anchor="middle">18</text><text x="948" y="67" text-anchor="end">24</text></g>
+          </svg>
+          <p class="timeline-key"><span><i class="legend-dot"></i><span id="saved-period">No saved schedule received</span></span><span id="stockholm-now"></span></p>
+        </div>
+        <form id="schedule" novalidate>
+          <div class="time-field"><label for="start">Lights on</label><input id="start" type="time" step="60" required disabled aria-describedby="schedule-help schedule-result"></div>
+          <span class="time-arrow" aria-hidden="true">→</span>
+          <div class="time-field"><label for="end">Lights off</label><input id="end" type="time" step="60" required disabled aria-describedby="schedule-help schedule-result"></div>
+          <button id="save-schedule" class="primary" type="submit" disabled>Save schedule</button><button id="reset-schedule" class="quiet" type="button" hidden>Discard edits</button>
+        </form>
+        <p id="schedule-help" class="muted">One daily period. Lights on must be earlier than lights off.</p>
+        <p id="schedule-result" class="result" role="status" aria-live="polite"></p>
+        <p id="schedule-conflict" class="warning" hidden>The schedule changed on the controller. Discard your edits to load its latest schedule.</p>
+      </section>
+      <section class="system-strip" aria-label="Controller health">
+        <div><span>Controller clock</span><strong id="clock-health">Unknown</strong></div><div><span>Operating mode</span><strong id="safe-mode">Unknown</strong></div><div><span>Reported states</span><strong id="state-quality">Waiting for state</strong></div>
+      </section>
+    </section>
+  </main>
+  <footer><span class="footer-brand">Plant lighting</span><p>On and off are reported controller commands.<br>Physical lamp operation is not measured.</p></footer>
+</div></body></html>
