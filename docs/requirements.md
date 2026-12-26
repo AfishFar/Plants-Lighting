@@ -90,7 +90,8 @@ Evidence sources are [controller simulation](../firmware/README.md),
 [WSS and replacement board](esp32-wss-verification.md),
 [VPS deployment](vps-verification-2026-12-25.md) and
 [dashboard, HomeKit and fault tests](dashboard-verification.md), and
-[security and provisioning tests](security-provisioning-verification.md).
+[security and provisioning tests](security-provisioning-verification.md), and
+[physical controller faults](controller-fault-verification.md).
 
 | ID | Verified evidence | Remaining checks |
 | --- | --- | --- |
@@ -102,12 +103,12 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R06 | Boundary simulation and short physical observations passed. | Independent reference and physical 24-hour drift measurement. |
 | R07 | 48-hour simulation and short physical outage passed. | Powered 48-hour Wi-Fi outage, warning, retry and recovery. |
 | R08 | Required S1 skips, repeats and Stockholm seasonal changes passed. | No additional physical stage required by this criterion. |
-| R09 | Healthy connected/outage status showed zero resets. | Deliberate stall, measured reset/cause/recovery and timed separate Wi-Fi/VPS outages. |
-| R10 | S4 state logic simulated; safe-mode blocking observed on original board. | Controlled three-reset sequence, fault report, fourth reset and full recovery timing. |
+| R09 | Actual task stalls reset in 5.83–5.84 seconds with cause 6 and persisted counts; recovery passed. | Timed separate Wi-Fi/VPS outage checks remain to consolidate. |
+| R10 | Replacement-board three-reset sequence, ON rejection, schedule suspension, connected fault report, fourth-reset timer extension and 301-second observed recovery passed. | Direct safe-mode HomeKit ON attempts were not separately observed; local and remote controller enforcement share the same logic. |
 | R11 | Replacement pairing, concurrent WSS, local control during backend outage and owner-observed Siri behavior passed. | No outstanding check from the observed scenarios. |
 | R12 | Physical close/ignored-pong timeout, offline controls, reconnect/fresh state and zero replay passed. | Radio-level packet loss was not injected; server-boundary loss was used. |
 | R13 | Physical dropped confirmation produced Unconfirmed, state request and no retry. Browser ordering/late-reply tests passed. | Exact deadline has automated coverage; physical report includes an additional observation interval. |
-| R14 | Controller/codec and backend simulations cover freshness, revisions and late replies. | Physical delayed/superseded/same-state command injection across integrated path. |
+| R14 | Physical delayed requests rejected after same-channel same-state events, remained valid after other-channel events, and expired after 5500 ms. Earlier confirmation tests covered no reversal/replay. | Scheduling-boundary supersession was simulated rather than separately injected physically. |
 | R15 | Live password reset, device revocation/replacement, physical TLS hostname/trust rejection and scoped secret audit passed. | TLS expiry-specific injection and a broader secret audit beyond the identified files were not performed. |
 | R16 | HTTPS/WSS, renewal dry run, non-root native service, crash restart and rollback passed. | Actual log rotation and observed boot start. |
 | R17 | Simulated snapshot restart and physical reconnect/reconciliation passed. | Consolidated offline restart evidence for every retained field on current board. |
@@ -121,7 +122,7 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R25 | Proxied DNS, authenticated browser/WSS and direct-origin denial passed. | Effective Full (strict) setting verification. |
 | P01 | Ten commands/channel dashboard 167–538 ms; owner observed HomeKit within about 2 s. | Instrumented device-application-to-client timing. Partial. |
 | P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation passed. The owner changed inactivity expiry to 10 minutes under D-077 and deferred its timed verification. |
-| P03 | Invalid/stale edits and simulated atomic-save failures passed. | Interrupt real NVS save and recover complete old/new pair. |
+| P03 | Authenticated saves interrupted by hardware reset before write, after write and after commit recovered a complete old/new pair with matching revision and no applied confirmation. | Supply interruption inside SDK flash programming and NVS compaction were not injected. |
 | P04 | Original-board pre-sync blocking, local room control and host freshness tests passed. | Physical remote uncertain-age rejection on replacement board. |
 
 The current-revision reply correction is tested separately in

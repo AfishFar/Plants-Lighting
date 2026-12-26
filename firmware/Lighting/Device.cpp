@@ -4,6 +4,7 @@
 #include <driver/gpio.h>
 #include "Controller.h"
 #include "SerialInput.h"
+#include "FaultTest.h"
 
 #include <Arduino.h>
 #include <HomeSpan.h>
@@ -33,8 +34,12 @@ struct Flash : Store {
     }
 
     bool saveSchedule(Schedule period) override {
-        return nvs_set_u64(handle, "period", period.encode()) == ESP_OK
-            && nvs_commit(handle) == ESP_OK;
+        saveTestPoint(1);
+        if (nvs_set_u64(handle, "period", period.encode()) != ESP_OK) return false;
+        saveTestPoint(2);
+        if (nvs_commit(handle) != ESP_OK) return false;
+        saveTestPoint(3);
+        return true;
     }
 
     bool saveWatchdogs(uint8_t count) override {
@@ -99,6 +104,12 @@ void controlTask(void *) {
     State state = controller.state();
     xQueueOverwrite(snapshots, &state);
     while (true) {
+#if defined(LIGHTING_FAULT_TEST) && LIGHTING_FAULT_TEST
+        if (testStall.load()) {
+            Serial.println("TEST CONTROL STALLED");
+            while (true) vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+#endif
         Request request{};
         bool pending = xQueueReceive(requests, &request, pdMS_TO_TICKS(50)) == pdTRUE;
         int64_t sync;
@@ -220,6 +231,31 @@ void status(const State &s) {
 }
 
 void handleLine(char *line) {
+#if defined(LIGHTING_FAULT_TEST) && LIGHTING_FAULT_TEST
+
+    if (line && (!strcmp(line, "test delay 2000") || !strcmp(line, "test delay 5500"))) {
+        testDelayMs = !strcmp(line, "test delay 2000") ? 2000 : 5500;
+        Serial.println("TEST DELAY ARMED");
+        return;
+    }
+    if (line && (!strcmp(line, "test plant on") || !strcmp(line, "test plant off") ||
+                 !strcmp(line, "test room on") || !strcmp(line, "test room off"))) {
+        bool plant = !strncmp(line, "test plant ", 11);
+        bool on = !strcmp(line + (plant ? 11 : 10), "on");
+        Serial.println(submit({Operation::Manual, plant ? Channel::Plant : Channel::Room, on, {}}) ? "TEST APPLIED" : "TEST REJECTED");
+        return;
+    }
+    if (line && !strcmp(line, "test stall")) {
+        testStall = true;
+        return;
+    }
+    if (line && !strncmp(line, "test savecut ", 13) &&
+        line[13] >= '1' && line[13] <= '3' && line[14] == 0) {
+        testSavePoint = line[13] - '0';
+        Serial.println("TEST SAVE ARMED");
+        return;
+    }
+#endif
     static int64_t confirmUntil = 0;
     bool confirm = confirmUntil > uptimeMs();
     confirmUntil = 0;

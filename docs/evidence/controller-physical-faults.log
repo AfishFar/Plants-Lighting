@@ -1,0 +1,15 @@
+23:55:26 DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=0 reset=1 schedule=07:00 17:00 rev=14 bridge=1 wifi=1 heap=95120 wss=1 minHeap=86660
+23:55:29 Delayed same-channel request passed
+23:55:32 Delayed other-channel request passed
+23:55:38 Delayed expired request passed
+23:55:52 Interrupted save stage 1 recovered ('07:00', '17:00')
+23:56:24 Interrupted save stage 2 recovered ('07:01', '17:02')
+23:56:40 Interrupted save stage 3 recovered ('07:01', '17:02')
+23:56:59 Watchdog fault 1 reset in 5.84s; DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=1 reset=6 schedule=07:00 17:00 rev=20 bridge=1 wifi=1 heap=95124 wss=1 minHeap=86460
+23:57:19 Watchdog fault 2 reset in 5.83s; DRY RUN plant=0 room=0 override=0 time=synced safe=0 watchdogs=2 reset=6 schedule=07:00 17:00 rev=20 bridge=1 wifi=1 heap=95124 wss=1 minHeap=86704
+23:57:36 Watchdog fault 3 reset in 5.83s; DRY RUN plant=0 room=0 override=0 time=synced safe=1 watchdogs=3 reset=6 schedule=07:00 17:00 rev=20 bridge=1 wifi=1 heap=95108 wss=1 minHeap=86312
+23:57:37 Safe mode suspended an active all-day schedule
+23:58:32 Watchdog fault 4 reset in 5.83s; DRY RUN plant=0 room=0 override=0 time=synced safe=1 watchdogs=3 reset=6 schedule=00:00 23:59 rev=21 bridge=1 wifi=1 heap=95092 wss=1 minHeap=86660
+00:02:28 Fourth reset extended recovery beyond prior interval
+00:03:19 Five-minute recovery passed at 301.0s after fourth-reset boot marker; DRY RUN plant=1 room=0 override=0 time=synced safe=0 watchdogs=0 reset=6 schedule=00:00 23:59 rev=21 bridge=1 wifi=1 heap=95132 wss=1 minHeap=86660
+00:03:20 Original schedule and both OFF restored

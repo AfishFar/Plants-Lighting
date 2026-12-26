@@ -4,6 +4,7 @@
 #include <WiFi.h>
 #include <WebSocketsClient.h>
 #include "Protocol.h"
+#include "FaultTest.h"
 #include <esp_timer.h>
 #include <nvs.h>
 #include <atomic>
@@ -88,7 +89,24 @@ bool failed = false;
 
 struct DeviceProtocol : Protocol {
     bool sendFrame(char *frame, size_t n) override { return ws.sendTXT(frame, n); }
-    Result execute(const Work &work) override { return submitWork(work); }
+    Result execute(const Work &work) override {
+#if defined(LIGHTING_FAULT_TEST) && LIGHTING_FAULT_TEST
+        if (work.action == Action::Command || work.action == Action::Edit) {
+            int delay = testDelayMs.exchange(0);
+            if (delay) {
+                Serial.println("TEST REMOTE DELAY");
+                vTaskDelay(pdMS_TO_TICKS(delay));
+            }
+        }
+#endif
+        auto result = submitWork(work);
+#if defined(LIGHTING_FAULT_TEST) && LIGHTING_FAULT_TEST
+        if (work.action == Action::Command || work.action == Action::Edit)
+            Serial.printf("TEST DECISION %u revision=%lu\n", static_cast<unsigned>(result.decision),
+                          static_cast<unsigned long>(result.revision));
+#endif
+        return result;
+    }
     void snapshot(State &state) override { copyState(state); }
 } protocol;
 void event(WStype_t type, uint8_t *payload, size_t n) {

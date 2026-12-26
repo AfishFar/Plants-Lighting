@@ -116,3 +116,19 @@ pings, JSON messages and snapshot publication.
 The actual JSON codec can be tested on a host with tests/wire.cpp and
 tests/wire.py, using ArduinoJson 7.4.2 headers. This harness uses an in-memory
 store and no GPIO. It does not validate ESP32 networking, NVS or HomeKit.
+
+## Physical controller fault tests
+
+Build with compiler.cpp.extra_flags=-DLIGHTING_FAULT_TEST=1 to enable the USB
+fault commands used by tests/physical_control_faults.py. The build rejects
+simultaneous LIGHTING_BENCH_GPIO. The normal build excludes all test commands,
+delays and stalls. Keep mains disconnected and use the dry-run output driver.
+
+The runner requires pyserial, a private owner-credentials file, a log path and
+the connected ESP32 port. It exercises actual backend requests, delayed
+controller decisions, hardware reset at three save boundaries, four watchdog
+resets and the full five-minute safe-mode recovery. It temporarily changes
+schedule values and restores 07:00–17:00 with both outputs OFF on success.
+It does not flash, back up or restore firmware automatically. Preserve a private
+backup first and restore the normal application after the run. A failed run can
+leave the test firmware or temporary schedule active and requires cleanup.
