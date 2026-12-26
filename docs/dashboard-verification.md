@@ -74,3 +74,33 @@ recorded separately when available.
 The owner confirmed Siri's general lights command operated Room while Plants
 remained OFF, then completed the general lights OFF command. This closes the
 observational Siri check for R11 on the current Apple Home setup.
+
+Physical ESP32 fault tests passed using an explicitly tagged faultinject backend
+build. The normal build compiles both fault controls to false. Root-owned marker
+files enabled the faults temporarily. No firmware or GPIO settings changed.
+
+The backend discarded one actual applied confirmation from the ESP32. The
+dashboard showed Unconfirmed after its five-second deadline and requested fresh
+state. Only one browser command was sent and the room revision advanced once.
+The test's final elapsed reading was 6113 ms after an additional one-second
+observation interval. Reported state correctly showed ON despite the lost
+confirmation. An explicit OFF command then restored the room state.
+
+The backend ignored valid incoming pongs from the physical ESP32, simulating
+lost pongs at the server receive boundary. It closed the connection at its
+15-second read deadline, showed the controller offline and disabled controls.
+Removing the fault allowed automatic reconnect and fresh-state synchronization.
+The room remained OFF with the expected revision, establishing zero replay.
+This exercises the actual device connection but does not suppress frames on the
+ESP32 radio or inject network packet loss.
+
+All marker files were removed. The previous production executable was restored
+with matching SHA-256 hashes. Lighting, Nginx, Docker, x-ui and WireGuard were
+active. Post-restoration browser command and schedule tests passed and left
+both channels OFF with 07:00–17:00 restored. Relay outputs remained disabled.
+
+Run backend/webtest/physical-faults.cjs only after installing a temporary backend
+built with -tags faultinject and verifying a physical dry-run device is online.
+It uses private VPS credentials through SSH and removes markers on exit.
+Restore the normal executable after testing. The script does not perform that
+deployment or restoration itself.

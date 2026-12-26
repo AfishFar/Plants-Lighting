@@ -359,7 +359,10 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 	}
 	conn.SetReadLimit(16384)
 	conn.SetReadDeadline(time.Now().Add(15 * time.Second))
-	conn.SetPongHandler(func(string) error { return conn.SetReadDeadline(time.Now().Add(15 * time.Second)) })
+	conn.SetPongHandler(func(string) error {
+		if ignorePong() { return nil }
+		return conn.SetReadDeadline(time.Now().Add(15 * time.Second))
+	})
 	done := make(chan struct{})
 	defer close(done)
 	go func() {
@@ -418,6 +421,7 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 			d.ready = true
 			s.publishLocked()
 		case "applied", "rejected":
+			if m.Type == "applied" && discardApplied() { s.mu.Unlock(); continue }
 			if sent, ok := s.pending[m.ID]; ok {
 				delete(s.pending, m.ID)
 				if time.Since(sent) >= 5*time.Second {
