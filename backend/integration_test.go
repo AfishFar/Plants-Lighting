@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -183,4 +184,42 @@ func TestR12SessionTakeover(t *testing.T) {
 		r.next("freshness")
 	}
 	r.post(fresh, "plant", 0, 409)
+}
+
+func TestR17ContactPersistence(t *testing.T) {
+	r := setup(t)
+	r.next("state")
+	a := r.connect()
+	changed := time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
+	a.state.Plant.ChangedAt = &changed
+	a.state.Room.ChangedAt = &changed
+	a.ticket(1)
+	a.sync(r)
+	r.s.mu.Lock()
+	oldPointer := r.s.snap
+	before := *oldPointer
+	r.s.mu.Unlock()
+	time.Sleep(20 * time.Millisecond)
+	a.ticket(2)
+	ev := r.next("freshness")
+	if !ev.LastContact.After(before.LastContact) {
+		t.Fatal("freshness did not advance contact")
+	}
+	r.s.mu.Lock()
+	current := *r.s.snap
+	r.s.mu.Unlock()
+	if !oldPointer.LastContact.Equal(before.LastContact) {
+		t.Fatal("queued snapshot mutated")
+	}
+	if !current.LastContact.Equal(ev.LastContact) {
+		t.Fatal("event contact mismatch")
+	}
+	saved, err := readSnapshot(r.s.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before.LastContact = current.LastContact
+	if !reflect.DeepEqual(before, current) || !reflect.DeepEqual(*saved, current) {
+		t.Fatal("contact update changed state or was not durable")
+	}
 }

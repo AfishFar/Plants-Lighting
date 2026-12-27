@@ -1,6 +1,11 @@
 {
   "name": "plants-lighting-dashboard-tests",
   "private": true,
-  "scripts": {"test": "node dashboard.cjs"},
-  "devDependencies": {"playwright": "1.58.2"}
+  "scripts": {
+    "test": "node dashboard.cjs",
+    "test:contact": "node contact.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
 }

@@ -56,6 +56,7 @@ func (r *rig) start() {
 type event struct {
 	Type, Key, ID   string
 	CurrentRevision *uint32
+	LastContact     time.Time
 	Data            struct {
 		Online    bool
 		Snapshot  *Snapshot

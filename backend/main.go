@@ -407,7 +407,17 @@ func (s *server) deviceWS(w http.ResponseWriter, r *http.Request) {
 					d.grants = d.grants[1:]
 				}
 				if d.ready {
-					s.broadcastLocked(map[string]any{"type": "freshness", "key": d.grants[len(d.grants)-1].key})
+					// Keep snapshots immutable once queued for event-stream readers.
+					// A valid ticket is authenticated device contact even if outputs
+					// have not changed. Persist before exposing the new timestamp.
+					next := *s.snap
+					next.LastContact = time.Now().UTC()
+					if saveSnapshot(s.path, &next) != nil {
+						s.mu.Unlock()
+						return
+					}
+					s.snap = &next
+					s.broadcastLocked(map[string]any{"type": "freshness", "key": d.grants[len(d.grants)-1].key, "lastContact": next.LastContact})
 				}
 			}
 		case "snapshot":

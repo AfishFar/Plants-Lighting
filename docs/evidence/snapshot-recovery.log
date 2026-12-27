@@ -1,0 +1,8 @@
+2026-12-27 00:23:55 Actual controller offline; complete retained snapshot matches private disk file
+2026-12-27 00:23:58 Offline backend restart preserved both states, revisions, change times, schedule, override, health and lastContact exactly
+2026-12-27 00:24:03 Fresh actual-device snapshot replaced cached Room ON with local OFF; revisions prove no output replay
+2026-12-27 00:24:04 Both outputs commanded OFF after snapshot test
+2026-12-27 00:28:04 Actual controller offline; complete retained snapshot matches private disk file
+2026-12-27 00:28:07 Offline backend restart preserved both states, revisions, change times, schedule, override, health and lastContact exactly
+2026-12-27 00:28:10 Fresh actual-device snapshot replaced cached Room ON with local OFF; revisions prove no output replay
+2026-12-27 00:28:11 Both outputs commanded OFF after snapshot test

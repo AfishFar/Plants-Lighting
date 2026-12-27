@@ -197,7 +197,15 @@
       let m;
       try {m=JSON.parse(event.data);} catch {source.close();streamLive=false;fresh(null);return;}
       if(m.type==="state") {streamLive=true;notice("");acceptState(m.data);}
-      else if(m.type==="freshness") {if(streamLive && state.online) fresh(m.key);}
+      else if(m.type==="freshness") {
+        if(streamLive && state.online) {
+          if(state.snapshot && m.lastContact) {
+            state.snapshot.lastContact=m.lastContact;
+            setText("contact","Last contact "+dateText(m.lastContact));
+          }
+          fresh(m.key);
+        }
+      }
       else if(["applied","rejected","unconfirmed"].includes(m.type)) processOutcome(m);
     };
     source.onerror=()=>{

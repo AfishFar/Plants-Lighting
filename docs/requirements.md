@@ -91,15 +91,16 @@ Evidence sources are [controller simulation](../firmware/README.md),
 [VPS deployment](vps-verification-2026-12-25.md) and
 [dashboard, HomeKit and fault tests](dashboard-verification.md), and
 [security and provisioning tests](security-provisioning-verification.md), and
-[physical controller faults](controller-fault-verification.md).
+[physical controller faults](controller-fault-verification.md), and
+[restart and snapshot recovery](restart-snapshot-verification.md).
 
 | ID | Verified evidence | Remaining checks |
 | --- | --- | --- |
 | R01 | Winter/summer simulation and physical temporary boundaries passed. | Exact default boundaries, summer observation and S5 load response. |
 | R02 | Override simulation and physical HomeKit transitions passed. | Exact noon OFF and 20:00 ON cases through both interfaces and following events. |
-| R03 | USB validation/power-cycle evidence, browser validation and physical dashboard saves passed. | Complete invalid cases and nondefault dashboard power-cycle readback on replacement board. |
+| R03 | Replacement-board USB/API validation and nondefault dashboard schedule/revision retention through a 20.4-second USB power interruption passed. | No outstanding check from the exercised editor and persistence cases. |
 | R04 | Required S1 extension/override logic passed. | Exact physical scenario is supplemental evidence, not an outstanding S1 criterion. |
-| R05 | Simulation and original-board pre-sync/active restart checks passed. | Literal noon/night cases and replacement-board repetitions. Electrical traces remain R20. |
+| R05 | Replacement-board pre-sync OFF/override clearing, local Room control/Plant block, and active/inactive restart decisions passed. | Literal noon repetition remains unverified; the physical active-period run used a temporary schedule at night. |
 | R06 | Boundary simulation and short physical observations passed. | Independent reference and physical 24-hour drift measurement. |
 | R07 | 48-hour simulation and short physical outage passed. | Powered 48-hour Wi-Fi outage, warning, retry and recovery. |
 | R08 | Required S1 skips, repeats and Stockholm seasonal changes passed. | No additional physical stage required by this criterion. |
@@ -111,7 +112,7 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R14 | Physical delayed requests rejected after same-channel same-state events, remained valid after other-channel events, and expired after 5500 ms. Earlier confirmation tests covered no reversal/replay. | Scheduling-boundary supersession was simulated rather than separately injected physically. |
 | R15 | Live password reset, device revocation/replacement, physical TLS hostname/trust rejection and scoped secret audit passed. | TLS expiry-specific injection and a broader secret audit beyond the identified files were not performed. |
 | R16 | HTTPS/WSS, renewal dry run, non-root native service, crash restart and rollback passed. | Actual log rotation and observed boot start. |
-| R17 | Simulated snapshot restart and physical reconnect/reconciliation passed. | Consolidated offline restart evidence for every retained field on current board. |
+| R17 | Complete actual-device offline restart field retention and fresh reconciliation without replay passed. Contact timestamp advancement was corrected, deployed and physically verified. | No outstanding check in the recorded recovery scenarios. |
 | R18 | Replacement USB token/Wi-Fi replacement, reset cancellation/isolation and application-update retention passed. Owner confirmed pairing survived restoration. | Association to a second functioning Wi-Fi access point and a different approved VPS endpoint were not exercised. |
 | R19 | Owner accepted supply arrangement under D-064. | No further power-path check required by baseline. Replacement suitability is not independently measured. |
 | R20 | Dry-run reset observations only. | Electrical startup/reset/brownout/flashing traces and coil release. |

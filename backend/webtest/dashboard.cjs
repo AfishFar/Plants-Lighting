@@ -61,7 +61,7 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader("Content-Security-Policy","default-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   res.end(fs.readFileSync(path.join(web,file)));
 });
-const tick=setInterval(()=>{if(signedIn && online && issueTickets){ticket++;send({type:"freshness",key:"key-"+ticket});}},750);
+const tick=setInterval(()=>{if(signedIn && online && issueTickets){ticket++;send({type:"freshness",key:"key-"+ticket,lastContact:"2026-12-25T10:00:00Z"});}},750);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function waitFor(fn,timeout=10000){const limit=Date.now()+timeout;while(Date.now()<limit){if(await fn())return;await sleep(50);}throw new Error("condition deadline");}
 (async()=>{
@@ -83,6 +83,7 @@ async function waitFor(fn,timeout=10000){const limit=Date.now()+timeout;while(Da
     const on=page.locator('[data-channel="plant"][data-on="true"]');
     await waitFor(()=>on.isEnabled());
     assert.match(await page.locator("#room-changed").textContent(),/unknown/);
+    await waitFor(async()=> (await page.locator("#contact").textContent()).includes("11:00:00"));
     await page.clock.setFixedTime(new Date("2026-06-01T04:30:00Z"));
     await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
     publish();
