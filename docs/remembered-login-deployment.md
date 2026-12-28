@@ -52,3 +52,23 @@ protocol-option warnings. No Nginx reload was needed.
 
 No firmware was flashed and no lighting commands were sent. The deployment
 does not change ESP32 control logic or output configuration.
+
+## Merged work verification
+
+The VPS was verified after merging the feature into work at commit
+41a5aa2b823245e5702325dbb852b400254ad690. A fresh detached clean-worktree build
+recorded that revision with vcs.modified=false. It was deployed so artifact
+provenance matches the merged commit exactly.
+
+The installed file, uploaded artifact and final running process all matched
+SHA-256 44bc4b5fcd9f36ed52b893d29717b4ca871baff598ce25ddb29a7aabf1146c95.
+The previous executable is retained at /root/lighting-before-work-verification.
+
+Live remembered-login checks again passed browser reopening, backend restart,
+private hash persistence and durable logout across another restart. Regular
+session-cookie behavior, the initially unchecked option, mobile layout and
+logout also passed. Checked Nginx, Docker, x-ui and WireGuard services remained
+active. No firmware or lighting commands were changed.
+
+Existing local decision-log and relay-bench files were preserved byte-for-byte
+and excluded from the clean build worktree.
