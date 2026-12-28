@@ -144,9 +144,17 @@ func (s *server) routes() http.Handler {
 		}
 		c, _ := r.Cookie("__Host-lighting")
 		s.auth.mu.Lock()
+		oldSession, hadSession := s.auth.sessions[c.Value]
+		oldRemembered, hadRemembered := s.auth.remembered[rememberKey(c.Value)]
 		delete(s.auth.sessions, c.Value)
 		delete(s.auth.remembered, rememberKey(c.Value))
 		if err := s.auth.saveRemembered(); err != nil {
+			if hadSession {
+				s.auth.sessions[c.Value] = oldSession
+			}
+			if hadRemembered {
+				s.auth.remembered[rememberKey(c.Value)] = oldRemembered
+			}
 			s.auth.mu.Unlock()
 			http.Error(w, "session storage unavailable", 503)
 			return
@@ -163,7 +171,7 @@ func (s *server) routes() http.Handler {
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		writeJSON(w, map[string]any{"csrf": sess.csrf, "state": s.viewLocked()})
+		writeJSON(w, map[string]any{"csrf": sess.csrf, "remembered": s.auth.isRemembered(r), "state": s.viewLocked()})
 	})
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("POST /api/command", s.command)

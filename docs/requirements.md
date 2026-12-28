@@ -122,7 +122,7 @@ Evidence sources are [controller simulation](../firmware/README.md),
 | R24 | Unix-only listener, restricted socket and unrelated-user denial passed. | No outstanding isolation check in recorded deployment scenarios. |
 | R25 | Proxied DNS, authenticated browser/WSS and direct-origin denial passed. | Effective Full (strict) setting verification. |
 | P01 | Ten commands/channel dashboard 167–538 ms; owner observed HomeKit within about 2 s. | Instrumented device-application-to-client timing. Partial. |
-| P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation passed. The owner changed inactivity expiry to 10 minutes under D-077 and deferred its timed verification. |
+| P02 | Proxy counters, forged headers, CSRF, logout and simulated idle/reset checks passed. | Live password-reset invalidation passed. Regular inactivity expiry remains 10 minutes with its real-time check deferred. Optional remembered sessions passed browser/server restart and durable logout checks; absolute 30-day expiry and password-reset revocation passed controlled-clock/automated tests. See remembered-login-deployment.md. |
 | P03 | Authenticated saves interrupted by hardware reset before write, after write and after commit recovered a complete old/new pair with matching revision and no applied confirmation. | Supply interruption inside SDK flash programming and NVS compaction were not injected. |
 | P04 | Original-board pre-sync blocking, local room control and host freshness tests passed. | Physical remote uncertain-age rejection on replacement board. |
 

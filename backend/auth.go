@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
@@ -156,6 +157,9 @@ func newAuth(path string, rememberPath ...string) *auth {
 			panic(e)
 		}
 	}
+	if a.remembered == nil {
+		a.remembered = map[string]rememberedSession{}
+	}
 	return a
 }
 func rememberKey(id string) string { return hex.EncodeToString(digest(id)) }
@@ -182,7 +186,18 @@ func (a *auth) saveRemembered() error {
 	if ce != nil {
 		return ce
 	}
-	return os.Rename(f.Name(), a.rememberPath)
+	if e = os.Rename(f.Name(), a.rememberPath); e != nil {
+		return e
+	}
+	if runtime.GOOS == "windows" {
+		return nil
+	}
+	d, e := os.Open(dir)
+	if e != nil {
+		return e
+	}
+	defer d.Close()
+	return d.Sync()
 }
 func fingerprint(c Credentials) string {
 	return base64.RawURLEncoding.EncodeToString(digest(string(c.Salt) + string(c.PasswordHash)))
@@ -213,14 +228,19 @@ func (a *auth) lookup(r *http.Request, touch bool) (session, bool) {
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	s, ok := a.sessions[cookie.Value]
-	if !ok || a.now().Sub(s.touched) >= 10*time.Minute || s.credential != fingerprint(c) {
-		delete(a.sessions, cookie.Value)
-		remembered, exists := a.remembered[rememberKey(cookie.Value)]
-		if !exists || !a.now().Before(remembered.Expires) || remembered.Credential != fingerprint(c) {
+	key := rememberKey(cookie.Value)
+	if remembered, exists := a.remembered[key]; exists {
+		if !a.now().Before(remembered.Expires) || remembered.Credential != fingerprint(c) {
+			delete(a.sessions, cookie.Value)
+			delete(a.remembered, key)
 			return session{}, false
 		}
 		return session{csrf: remembered.CSRF, touched: a.now(), credential: remembered.Credential}, true
+	}
+	s, ok := a.sessions[cookie.Value]
+	if !ok || a.now().Sub(s.touched) >= 10*time.Minute || s.credential != fingerprint(c) {
+		delete(a.sessions, cookie.Value)
+		return session{}, false
 	}
 	if touch {
 		s.touched = a.now()
@@ -238,6 +258,16 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request, password string, re
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	now := a.now()
+	for key, entry := range a.remembered {
+		if !now.Before(entry.Expires) {
+			for id := range a.sessions {
+				if rememberKey(id) == key {
+					delete(a.sessions, id)
+				}
+			}
+			delete(a.remembered, key)
+		}
+	}
 	for k, f := range a.failures {
 		if !f.until.After(now) && (len(f.times) == 0 || now.Sub(f.times[len(f.times)-1]) >= time.Minute) {
 			delete(a.failures, k)
@@ -295,6 +325,11 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request, password string, re
 	}
 	id, csrf := randomString(), randomString()
 	a.sessions[id] = session{csrf, now, fingerprint(c)}
+	if remember && len(a.remembered) >= 4096 {
+		delete(a.sessions, id)
+		http.Error(w, "try later", 429)
+		return
+	}
 	age := 0
 	if remember {
 		age = 30 * 24 * 3600
@@ -313,4 +348,15 @@ func deviceOK(r *http.Request, c Credentials) bool {
 	const prefix = "Bearer "
 	h := r.Header.Get("Authorization")
 	return len(h) > len(prefix) && h[:len(prefix)] == prefix && subtle.ConstantTimeCompare(digest(h[len(prefix):]), c.DeviceHash) == 1
+}
+
+func (a *auth) isRemembered(r *http.Request) bool {
+	cookie, e := r.Cookie("__Host-lighting")
+	if e != nil {
+		return false
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	_, ok := a.remembered[rememberKey(cookie.Value)]
+	return ok
 }

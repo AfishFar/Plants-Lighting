@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "node dashboard.cjs",
-    "test:contact": "node contact.cjs"
+    "test:contact": "node contact.cjs",
+    "test:remember": "node remember.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

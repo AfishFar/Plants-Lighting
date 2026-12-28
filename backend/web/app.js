@@ -5,6 +5,7 @@
   const operations = new Map(), outcomes = new Map();
   let state = null, csrf = "", stream = null, streamLive = false, epoch = 0, stateVersion = 0;
   let grant = null, grantUntil = 0, expiry, retry, idleTimer, lastActivity = Date.now();
+  let remembered=false;
   let draftRevision = null, draftDirty = false;
   const idleLimit = 10 * 60 * 1000;
   const clock = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Stockholm",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -112,11 +113,11 @@
   function signOut(message="") {
     epoch++;
     if(stream) stream.close();
-    stream=null;streamLive=false;csrf="";state=null;
+    stream=null;streamLive=false;csrf="";state=null;remembered=false;
     clearTimeout(retry);clearTimeout(idleTimer);clearTimeout(expiry);
     for(const op of operations.values()) clearTimeout(op.timer);
     operations.clear();outcomes.clear();grant=null;draftDirty=false;draftRevision=null;
-    el("password").value="";
+    el("password").value="";el("remember-device").checked=false;
     el("signin").hidden=false;el("dashboard").hidden=true;el("logout").hidden=true;
     setText("login-message",message);notice("");
   }
@@ -138,13 +139,13 @@
     return response.status===204 ? null : response.json();
   }
   function rememberActivity() {
-    if(!state) return;
+    if(!state || remembered) return;
     lastActivity=Date.now();
     clearTimeout(idleTimer);
     idleTimer=setTimeout(expire,idleLimit);
   }
   function expire() {
-    if(!state) return;
+    if(!state || remembered) return;
     if(Date.now()-lastActivity<idleLimit) {idleTimer=setTimeout(expire,idleLimit-(Date.now()-lastActivity));return;}
     // Attempt logout without keeping the private dashboard visible during I/O.
     const request=api("/api/logout",{});
@@ -230,7 +231,7 @@
     const generation=++epoch;
     const data=await api("/api/state");
     if(generation!==epoch) return;
-    csrf=data.csrf;state=data.state;
+    csrf=data.csrf;remembered=!!data.remembered;state=data.state;
     el("signin").hidden=true;el("dashboard").hidden=false;el("logout").hidden=false;
     notice("");rememberActivity();render();openStream(generation);
   }
@@ -302,7 +303,7 @@
   document.addEventListener("keydown",rememberActivity);
   document.addEventListener("visibilitychange",()=>{
     if(!state || document.hidden) return;
-    if(Date.now()-lastActivity>=idleLimit) expire();
+    if(!remembered && Date.now()-lastActivity>=idleLimit) expire();
     else if(performance.now()>=grantUntil) {fresh(null);render();}
   });
   window.addEventListener("offline",()=>{streamLive=false;fresh(null);render();});
