@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net"
@@ -122,21 +123,66 @@ type session struct {
 	touched    time.Time
 	credential string
 }
+type rememberedSession struct {
+	CSRF       string    `json:"csrf"`
+	Expires    time.Time `json:"expires"`
+	Credential string    `json:"credential"`
+}
 type failure struct {
 	times []time.Time
 	until time.Time
 }
 type auth struct {
-	mu       sync.Mutex
-	sessions map[string]session
-	failures map[string]*failure
-	path     string
-	now      func() time.Time
-	slots    chan struct{}
+	mu           sync.Mutex
+	sessions     map[string]session
+	remembered   map[string]rememberedSession
+	rememberPath string
+	failures     map[string]*failure
+	path         string
+	now          func() time.Time
+	slots        chan struct{}
 }
 
-func newAuth(path string) *auth {
-	return &auth{sessions: map[string]session{}, failures: map[string]*failure{}, path: path, now: time.Now, slots: make(chan struct{}, 2)}
+func newAuth(path string, rememberPath ...string) *auth {
+	a := &auth{sessions: map[string]session{}, remembered: map[string]rememberedSession{}, failures: map[string]*failure{}, path: path, now: time.Now, slots: make(chan struct{}, 2)}
+	if len(rememberPath) > 0 {
+		a.rememberPath = rememberPath[0]
+		b, e := os.ReadFile(a.rememberPath)
+		if e == nil {
+			if json.Unmarshal(b, &a.remembered) != nil {
+				panic("invalid remembered sessions")
+			}
+		} else if !os.IsNotExist(e) {
+			panic(e)
+		}
+	}
+	return a
+}
+func rememberKey(id string) string { return hex.EncodeToString(digest(id)) }
+func (a *auth) saveRemembered() error {
+	if a.rememberPath == "" {
+		return nil
+	}
+	dir := filepath.Dir(a.rememberPath)
+	f, e := os.CreateTemp(dir, ".remember-*")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	if e = f.Chmod(0600); e == nil {
+		e = json.NewEncoder(f).Encode(a.remembered)
+	}
+	if e == nil {
+		e = f.Sync()
+	}
+	ce := f.Close()
+	if e != nil {
+		return e
+	}
+	if ce != nil {
+		return ce
+	}
+	return os.Rename(f.Name(), a.rememberPath)
 }
 func fingerprint(c Credentials) string {
 	return base64.RawURLEncoding.EncodeToString(digest(string(c.Salt) + string(c.PasswordHash)))
@@ -170,7 +216,11 @@ func (a *auth) lookup(r *http.Request, touch bool) (session, bool) {
 	s, ok := a.sessions[cookie.Value]
 	if !ok || a.now().Sub(s.touched) >= 10*time.Minute || s.credential != fingerprint(c) {
 		delete(a.sessions, cookie.Value)
-		return session{}, false
+		remembered, exists := a.remembered[rememberKey(cookie.Value)]
+		if !exists || !a.now().Before(remembered.Expires) || remembered.Credential != fingerprint(c) {
+			return session{}, false
+		}
+		return session{csrf: remembered.CSRF, touched: a.now(), credential: remembered.Credential}, true
 	}
 	if touch {
 		s.touched = a.now()
@@ -178,7 +228,7 @@ func (a *auth) lookup(r *http.Request, touch bool) (session, bool) {
 	}
 	return s, true
 }
-func (a *auth) login(w http.ResponseWriter, r *http.Request, password string) {
+func (a *auth) login(w http.ResponseWriter, r *http.Request, password string, remember bool) {
 	ip := a.source(r)
 	if ip == "" {
 		http.Error(w, "forbidden", 403)
@@ -245,7 +295,18 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request, password string) {
 	}
 	id, csrf := randomString(), randomString()
 	a.sessions[id] = session{csrf, now, fingerprint(c)}
-	http.SetCookie(w, &http.Cookie{Name: "__Host-lighting", Value: id, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	age := 0
+	if remember {
+		age = 30 * 24 * 3600
+		a.remembered[rememberKey(id)] = rememberedSession{csrf, now.Add(30 * 24 * time.Hour), fingerprint(c)}
+		if e := a.saveRemembered(); e != nil {
+			delete(a.sessions, id)
+			delete(a.remembered, rememberKey(id))
+			http.Error(w, "session storage unavailable", 503)
+			return
+		}
+	}
+	http.SetCookie(w, &http.Cookie{Name: "__Host-lighting", Value: id, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: age})
 	writeJSON(w, map[string]string{"csrf": csrf})
 }
 func deviceOK(r *http.Request, c Credentials) bool {

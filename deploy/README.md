@@ -27,7 +27,7 @@ Install `lighting.service` in `/etc/systemd/system` and the log rotation file in
 lighting:www-data and mode 0750 before starting the service, since systemd opens
 the output file during startup. Enable and start the service. Confirm the socket
 is lighting:www-data, mode 0660, and that unrelated users cannot connect.
-The service uses a private state directory and bounded, rotated logs.
+The service uses a private state directory and bounded, rotated logs. Optional 30-day device sign-ins are stored as token hashes in /var/lib/lighting/remembered.json. Preserve this private file during updates and rollback. Logout and password rotation revoke these sign-ins.
 
 Create the root-owned `/var/lib/letsencrypt/lighting` webroot and enable the
 lighting HTTP bootstrap configuration after `nginx -t`. Issue the certificate

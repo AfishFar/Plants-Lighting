@@ -260,7 +260,7 @@
     el("signin-button").disabled=true;
     setText("login-message","Signing in…");
     try {
-      await api("/api/login",{password:el("password").value});
+      await api("/api/login",{password:el("password").value,remember:el("remember-device").checked});
       el("password").value="";
       await start();
       el("logout").focus();

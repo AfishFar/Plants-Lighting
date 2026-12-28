@@ -74,7 +74,7 @@ Apply R15, R16 and P02 alongside R23–R25. Use the [shared host constraints](ar
 | ID | Acceptance criterion | Stage |
 | --- | --- | --- |
 | P01 | Under healthy local Wi-Fi and VPS connectivity, each of ten commands per channel appears in Apple Home and the open dashboard within 2 s of ESP32 application. | S3 |
-| P02 | Through Cloudflare, verify two independent client addresses have separate failure counters and forged forwarding headers cannot reset a counter. Reject unauthenticated writes and forged cross-site requests. After five failed logins per source in 60 s throttle further attempts for 60 s. Invalidate sessions on logout, password reset and 10 min inactivity. | S1, S3 |
+| P02 | Through Cloudflare, verify two independent client addresses have separate failure counters and forged forwarding headers cannot reset a counter. Reject unauthenticated writes and forged cross-site requests. After five failed logins per source in 60 s throttle further attempts for 60 s. Invalidate regular sessions on logout, password reset and 10 min inactivity. When the owner selects “Keep me signed in on this device for 30 days,” preserve that device session through backend restarts for at most 30 days. Revoke it on logout or password reset. | S1, S3 |
 | P03 | Reject stale schedule revisions and expired edits. Interrupt a save and verify that the recovered schedule is either the complete old pair or the complete new pair. | S1, S4 |
 | P04 | When time uncertainty prevents proving a request is under 5 s old, reject it. With an unavailable clock, block plant ON until synchronized. Verify local room commands still work outside safe mode. | S4 |
 

@@ -127,6 +127,7 @@ func (s *server) routes() http.Handler {
 		}
 		var body struct {
 			Password string `json:"password"`
+			Remember bool   `json:"remember"`
 		}
 		if !decode(w, r, &body) {
 			return
@@ -135,7 +136,7 @@ func (s *server) routes() http.Handler {
 			http.Error(w, "invalid request", 400)
 			return
 		}
-		s.auth.login(w, r, body.Password)
+		s.auth.login(w, r, body.Password, body.Remember)
 	})
 	mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, r *http.Request) {
 		if !s.protect(w, r, true) {
@@ -144,6 +145,12 @@ func (s *server) routes() http.Handler {
 		c, _ := r.Cookie("__Host-lighting")
 		s.auth.mu.Lock()
 		delete(s.auth.sessions, c.Value)
+		delete(s.auth.remembered, rememberKey(c.Value))
+		if err := s.auth.saveRemembered(); err != nil {
+			s.auth.mu.Unlock()
+			http.Error(w, "session storage unavailable", 503)
+			return
+		}
 		s.auth.mu.Unlock()
 		http.SetCookie(w, &http.Cookie{Name: "__Host-lighting", Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: -1})
 		w.WriteHeader(204)
@@ -485,7 +492,7 @@ func main() {
 	if err != nil {
 		log.Fatal("invalid saved snapshot")
 	}
-	s := &server{auth: newAuth(*credentials), origin: *origin, path: *state, snap: snap, pending: map[string]time.Time{}, subscribers: map[chan any]struct{}{}}
+	s := &server{auth: newAuth(*credentials, filepath.Join(filepath.Dir(*state), "remembered.json")), origin: *origin, path: *state, snap: snap, pending: map[string]time.Time{}, subscribers: map[chan any]struct{}{}}
 	if fi, e := os.Lstat(*socket); e == nil {
 		if fi.Mode()&os.ModeSocket == 0 {
 			log.Fatal("socket path occupied")
